@@ -386,10 +386,27 @@ def clean_history(history, turns=HISTORY_TURNS):
     return cleaned[-turns:]
 
 
+# คำถามต่อที่ไม่บอกหัวข้อเอง ต้องอิงหัวข้อล่าสุดที่พูดถึง
+BARE_FOLLOW_UP = re.compile(
+    r"^(?:แล้ว)?(?:ต้อง)?(?:ใช้(?:เอกสาร)?อะไร|ใช้เอกสาร|หมดเขต(?:เมื่อไหร่|เมื่อไร|วันไหน)|ทำ(?:ยังไง|อย่างไร)|"
+    r"รับกี่คน|เมื่อไหร่|เมื่อไร|ที่ไหน|เท่าไหร่|ยังไง|มีคุณสมบัติอะไร|คุณสมบัติ|ติดต่อใคร)"
+    r"(?:\s*(?:บ้าง|ครับ|คะ|ค่ะ|ล่ะ|ละ))*[\s?]*$")
+
+
+def topic_anchor(question, history):
+    """คำถามล่าสุดที่บอกหัวข้อ สำหรับคำถามต่อลอย ๆ; ไม่ใช่คำถามต่อแบบนี้คืน None"""
+    if not BARE_FOLLOW_UP.search(question.strip()):
+        return None
+    return next((q for q, _ in reversed(history or []) if not BARE_FOLLOW_UP.search(q.strip())), None)
+
+
 def retrieval_question(question, history):
     """คำถามต่อเนื่องสั้น ๆ เช่น \"แล้วถ้าลืมรหัสล่ะ\" ต้องรู้ว่ากำลังคุยเรื่องอะไร จึงพ่วงคำถามก่อนหน้าไปค้นด้วย"""
     if not history:
         return question
+    anchor = topic_anchor(question, history)
+    if anchor:
+        return f"{anchor} {question}"[:400]
     size = len(compact_navigation_question(question))
     if (size < 25 and not relevance.has_topic(question)) or (size < 60 and FOLLOW_UP_CUE.search(question.strip())):
         return f"{history[-1][0]} {question}"[:400]
@@ -566,6 +583,14 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         pointer, pointer_kind = guard.unverified_answer(routed)
     if not pointer:
         pointer, pointer_kind = sf.school_fact_answer(routed, include_pointers=True)
+    anchor = topic_anchor(question, history)
+    if not pointer and anchor:
+        topic = guard.prepare_question(anchor)
+        found, pointer_kind = guard.unverified_answer(topic)
+        if not found:
+            found, pointer_kind = sf.school_fact_answer(topic, include_pointers=True)
+        if found:
+            pointer = "รายละเอียดที่ถามต่อยังยืนยันไม่ได้ครับ ข้อมูลที่มีในเรื่องเดิมคือ\n" + found
 
     if not pointer and is_general_study(question):
         try:
@@ -638,7 +663,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
             yield "debug", f"ตัดข้อมูลที่ไม่มีในหลักฐาน: {removed}"
     if not text:
         rejected = True
-        text = guard.cannot_confirm_text()
+        text = pointer or guard.cannot_confirm_text()
         yield "block", text
 
     secs = time.time() - t0
