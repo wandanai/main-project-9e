@@ -125,16 +125,20 @@ def redact_sensitive_text(text):
     email_re = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}")
     id_re = re.compile(r"(?<!\d)\d(?:[-\s]?\d){12}(?!\d)")
     credential_re = re.compile(
-        r"((?:รหัสผ่าน|password|passwd|พาสเวิร์ด|username|ชื่อผู้ใช้|รหัส(?=\s*(?:คือ|[:=])(?!\s*\d{5}-\d{4})\s*[A-Za-z0-9!@#$%^&*_\-])|(?<![a-z])pass(?=\s*[:=]))(?:\s*(?:ของ)?\s*(?:ฉัน|ผม|หนู|เรา))?"
+        r"((?:รหัสผ่าน|password|passwd|พาสเวิร์ด|username|ชื่อผู้ใช้|รหัส(?=\s*(?:คือ|[:=])(?!\s*\d{5}-\d{4})\s*[A-Za-z0-9!@#$%^&*_\-])|(?<![a-z])(?:pass|pw)(?=\s*[:=])|พาส(?!เวิร์ด))(?:\s*(?:ของ)?\s*(?:ฉัน|ผม|หนู|เรา))?"
         r"\s*(?:(?:คือ|is|[:=])\s*|เป็น\s*(?=[A-Za-z0-9!@#$%^&*_\-]{3,})|\s+(?=[A-Za-z0-9!@#$%^&*_\-]{3,})))([^\s,;]+)", re.IGNORECASE
     )
     mobile_re = re.compile(r"(?<!\d)0[689]\d[-\s]?\d{3}[-\s]?\d{4}(?!\d)")
     student_id_re = re.compile(r"(?<![\d./=_-])\d{10,11}(?![\d./_-])")
     secret_query_re = re.compile(r"([?&](?:token|session|auth|password|passwd|csrf|secret|ticket|code|email|username|student|phone|national.?id)=[^&#\s]+)", re.IGNORECASE)
+    own_code_re = re.compile(  # "รหัส rms ของหนู 1234" / "รหัส rms 1234"
+        r"(รหัส(?:\s*(?:ผ่าน|เข้า))?(?:\s*(?:rms|ศธ\.?\s*02|wi-?fi))?(?:\s*(?:ของ)?\s*(?:ฉัน|ผม|หนู|เรา))?"
+        r"\s*(?:คือ|เป็น)?\s*)((?=[A-Za-z!@#$%^&*_\-]*\d)[A-Za-z0-9!@#$%^&*_\-]{4,})(?![A-Za-z0-9])", re.IGNORECASE)
     trusted_domains = ("technicnan.ac.th", "vec.go.th")
     out = []
     for line in text.splitlines():
         line = credential_re.sub(r"\1[ปกปิด]", line)
+        line = own_code_re.sub(r"\1[ปกปิด]", line)
         line = secret_query_re.sub(lambda match: match.group(0).split("=", 1)[0] + "=[ปกปิด]", line)
         line = id_re.sub("[เลขระบุตัวบุคคล]", line)
         line = mobile_re.sub("[เบอร์ส่วนตัว]", line)
