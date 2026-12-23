@@ -39,6 +39,7 @@ pip install -r requirements.txt
 py index.py            # สร้างดัชนี (ต้องเปิด Ollama และ ollama pull bge-m3 qwen2.5:3b)
 py ask.py             # โหมดถามต่อเนื่องใน Command Prompt
 py ask.py --show      # แสดงหลักฐานที่ค้นเจอทุกครั้ง
+py measure.py         # วัดเวลา/เส้นทาง 20 ข้อ ผลอยู่ใน data/ (เทียบด้วย --no-expansion)
 py ask.py "ดูผลการเรียนได้ที่ไหน"  # ถามครั้งเดียว
 python -m unittest discover -s tests
 ```
