@@ -47,6 +47,9 @@ def departments_in(text):
         if hits:
             found.append((*max(hits, key=lambda h: h[1]), sid))
     # ตัดคำที่เป็นส่วนย่อยของอีกแผนก เช่น "คอมพิวเตอร์" ใน "ดิจิทัล"
+    asked = re.fullmatch(r"(?:มี|เปิดสอน|สนใจ|อยากเรียน)(บัญชี|อิเล็ก|การตลาด)(?:ไหม|มั้ย|บ้าง)?(?:ครับ|คะ|ค่ะ)?", q)
+    if asked and not found:
+        return [{"บัญชี": 34, "อิเล็ก": 46, "การตลาด": 31}[asked[1]]]
     return [sid for start, size, sid in sorted(found)
             if not any(s2 <= start and start + size <= s2 + n2 and n2 > size for s2, n2, _ in found)]
 
