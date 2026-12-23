@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""วัดความถูกต้องของคำตอบตรง (ไม่ต้องเปิด Ollama): py eval.py [--show]
+
+อ่าน tests/eval_questions.json แต่ละข้อมีคำถาม ชนิดคำตอบที่คาด คำที่ต้องมี/ห้ามมี
+kind = null หมายถึงต้องไม่มีคำตอบตรง (ปล่อยให้ค้นเว็บ/ตอบว่ายืนยันไม่ได้) เพื่อกันการเดา
+เพิ่มข้อจากคำถามจริงของนักเรียนและเจ้าหน้าที่ แล้วใช้ตัวเลขนี้เป็นเกณฑ์ก่อนเปิดใช้จริง
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+import ask
+
+
+def run(path=None):
+    path = Path(path or Path(__file__).parent / "tests" / "eval_questions.json")
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    results = []
+    for c in cases:
+        text, kind = ask.direct_navigation_answer(c["q"])
+        if not text:
+            from school_facts import school_fact_answer
+            text, kind = school_fact_answer(c["q"])
+        problems = []
+        if c["kind"] is None:
+            if text:
+                problems.append(f"ควรปล่อยให้ค้นเว็บ แต่ได้คำตอบตรงชนิด {kind}")
+        else:
+            if not text:
+                problems.append("ไม่มีคำตอบตรง")
+            else:
+                if kind != c["kind"]:
+                    problems.append(f"ชนิดคำตอบ {kind} ไม่ตรง {c['kind']}")
+                problems += [f"ขาด “{m}”" for m in c["must"] if m not in text]
+                problems += [f"มีคำต้องห้าม “{m}”" for m in c["must_not"] if m in text]
+        results.append((c["q"], problems))
+    return results
+
+
+def evaluate_rag_answer(case, answer, retrieved_urls):
+    """ตรวจคำตอบกับเกณฑ์ที่ระบุไว้ และบังคับตรวจแหล่งอ้างอิงเมื่อกำหนดไว้"""
+    problems = []
+    expect_unsure = bool(case.get("expect_unsure", False))
+    is_unsure = any(marker in answer for marker in ("ยืนยันไม่ได้", "ยังไม่มีข้อมูล", "ยังไม่มีคู่มือ", "ไม่สามารถยืนยัน", "ไม่มีข้อมูลยืนยัน", "ไม่ได้ระบุ", "ไม่ระบุ", "ไม่ได้อธิบาย", "ไม่พบข้อมูล", "ไม่มีคู่มือยืนยัน"))
+
+    if expect_unsure and not is_unsure:
+        problems.append("ควรระบุว่ายังยืนยันไม่ได้ แต่คำตอบไม่ได้ระบุ")
+    if not expect_unsure and is_unsure:
+        problems.append("ตอบว่าไม่สามารถยืนยันได้ ทั้งที่ชุดทดสอบคาดหวังคำตอบจากหลักฐาน")
+
+    must_all = case.get("must_all", [])
+    must_any = case.get("must_any", [])
+    if not must_all and not must_any and not expect_unsure:
+        problems.append("ชุดทดสอบไม่มีเกณฑ์คำตอบ (must_all/must_any/expect_unsure)")
+    problems.extend(f"ขาดคำ/วลีที่ต้องมี: {item}" for item in must_all if item not in answer)
+    if must_any and not any(item in answer for item in must_any):
+        problems.append("ไม่มีคำ/วลีที่คาดหวังอย่างน้อยหนึ่งรายการ: " + " | ".join(must_any))
+    problems.extend(f"มีคำ/วลีที่ห้ามมี: {item}" for item in case.get("must_not", []) if item in answer)
+
+    expected_source = case.get("source_contains")
+    if expected_source and not any(expected_source in url for url in retrieved_urls):
+        problems.append(f"ไม่พบแหล่งอ้างอิงที่คาดหวัง: {expected_source}")
+    return problems
+
+
+def run_rag(path=None):
+    """ทดสอบ retrieval + LLM โดยตรง ไม่ผ่านคำตอบตรง/FAQ เพื่อวัด RAG จริง"""
+    import ask
+    import guard
+    import rag_common as rc
+    import relevance
+
+    path = Path(path or Path(__file__).parent / "tests" / "rag_questions.json")
+    try:
+        raw_cases = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"อ่านชุดคำถาม RAG ไม่ได้: {exc}")
+        return 2
+    cases = [c for c in raw_cases if isinstance(c, dict) and not c.get("skip") and "q" in c]
+    if not cases:
+        print("ยังไม่มีคำถาม RAG ที่เปิดใช้งาน เพิ่มคำถามที่มีเฉลยและแหล่งอ้างอิงใน tests/rag_questions.json")
+        return 2
+
+    try:
+        cfg = rc.load_rag_config()
+        index = rc.load_index()
+        if index is None:
+            print("ยังไม่มีดัชนีเวกเตอร์: รัน py index.py ก่อน แล้วจึงรัน py eval.py --rag")
+            return 2
+        if index["meta"].get("embed_model") != cfg.get("embed_model"):
+            print("โมเดล embedding ใน rag_config.json ไม่ตรงกับดัชนี กรุณารัน py index.py ใหม่")
+            return 2
+    except (rc.OllamaError, OSError, ValueError, KeyError) as exc:
+        print(f"เตรียมระบบ RAG ไม่สำเร็จ: {exc}")
+        return 2
+
+    passed = unsure_count = sourced_count = 0
+    elapsed = []
+    for case in cases:
+        question = str(case["q"])
+        started = time.perf_counter()
+        try:
+            hits = ask.retrieve_hits(cfg, index, question)
+            evidence_hits = relevance.relevant_hits(question, hits, cfg["min_score"])
+            low_evidence = not evidence_hits
+            model_hits = relevance.merge_by_url(ask.fit_context(cfg, evidence_hits))
+            messages = ask.build_messages(cfg, model_hits, question, low_evidence=low_evidence)
+            pieces = []
+            if low_evidence and not guard.is_troubleshooting(question):
+                pieces.append(guard.cannot_confirm_text())
+            else:
+                for kind, value in rc.chat_stream(cfg, messages):
+                    if kind == "text":
+                        pieces.append(value)
+            answer = "".join(pieces).strip()
+            evidence_text = "\n".join(c.get("text", "") for _, c in model_hits)
+            if not answer or guard.unsupported_reason(answer, question, evidence_text):
+                answer = guard.cannot_confirm_text()
+            answer, _ = guard.verify_answer(answer, ask.evidence_for(model_hits, cfg), len(model_hits))
+            urls = [chunk.get("url", "") for _, chunk in model_hits]
+            problems = evaluate_rag_answer(case, answer, urls)
+        except (rc.OllamaError, KeyError, ValueError, TypeError) as exc:
+            answer = ""
+            urls = []
+            problems = [f"เกิดข้อผิดพลาดระหว่างทดสอบ: {exc.__class__.__name__}: {exc}"]
+        elapsed.append(time.perf_counter() - started)
+        is_unsure = any(marker in answer for marker in ("ยืนยันไม่ได้", "ยังไม่มีข้อมูล", "ยังไม่มีคู่มือ", "ไม่สามารถยืนยัน", "ไม่มีข้อมูลยืนยัน", "ไม่ได้ระบุ", "ไม่ระบุ", "ไม่ได้อธิบาย", "ไม่พบข้อมูล", "ไม่มีคู่มือยืนยัน"))
+        unsure_count += is_unsure
+        sourced = bool(case.get("source_contains")) and any(case["source_contains"] in url for url in urls)
+        sourced_count += sourced
+        passed += not problems
+        print(("✓ " if not problems else "✗ ") + question)
+        for problem in problems:
+            print("   - " + problem)
+        if problems and answer:
+            print("   คำตอบที่ได้: " + answer[:500].replace("\n", " "))
+
+    count = len(cases)
+    accuracy = passed / count
+    print(f"\nRAG regression: {passed}/{count} ผ่าน ({accuracy * 100:.1f}%)")
+    print(f"ระบุว่ายังยืนยันไม่ได้: {unsure_count}/{count} | พบแหล่งที่คาดหวัง: {sourced_count}/{count}")
+    print(f"เวลาตอบเฉลี่ย {sum(elapsed) / count:.1f} วินาที | สูงสุด {max(elapsed):.1f} วินาที")
+    threshold = float(cfg.get("rag_eval_min_accuracy", 0.95))
+    print(f"เกณฑ์ผ่านที่ตั้งไว้: {threshold * 100:.1f}%")
+    return 0 if accuracy >= threshold else 1
+
+
+def main():
+    if "--rag" in sys.argv:
+        sys.exit(run_rag())
+    import school_facts
+    if school_facts.is_stale():
+        print(f"คำเตือน: school_facts.py ตรวจล่าสุด {school_facts.CHECKED_ON} ({school_facts.days_since_checked()} วันแล้ว) ควรทบทวนกับเว็บโรงเรียน")
+    results = run()
+    bad = [(q, p) for q, p in results if p]
+    for q, p in bad:
+        print(f"✗ {q}: {'; '.join(p)}")
+    if "--show" in sys.argv:
+        for q, p in results:
+            if not p:
+                print(f"✓ {q}")
+    passed = len(results) - len(bad)
+    percentage = (passed / len(results) * 100) if results else 0.0
+    print(f"\nผ่าน {passed}/{len(results)} ข้อ ({percentage:.1f}%)")
+    print("หมายเหตุ: คะแนนนี้วัดเฉพาะการตอบเส้นทาง/ข้อเท็จจริงตรง ไม่ใช่ความแม่นของ RAG หรือโมเดล")
+    sys.exit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,349 @@
+[
+ {
+  "q": "เบอร์โทรวิทยาลัยคือเบอร์อะไร",
+  "kind": "facts-contact",
+  "must": [
+   "0-5471-9552"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ขออีเมลติดต่อสารบรรณ",
+  "kind": "facts-contact",
+  "must": [
+   "Saraban@technicnan.ac.th"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "วิทยาลัยอยู่ที่ไหน ขอที่อยู่",
+  "kind": "facts-contact",
+  "must": [
+   "ในเวียง",
+   "55000"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "มี facebook ไหม",
+  "kind": "facts-contact",
+  "must": [
+   "facebook.com/NANNTC01"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ผู้อำนวยการคือใคร",
+  "kind": "facts-director",
+  "must": [
+   "พูลศักดิ์"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ดูผลการเรียนได้ที่ไหน",
+  "kind": "std02-navigation",
+  "must": [
+   "std2018.vec.go.th",
+   "rms.technicnan.ac.th"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ล็อกอิน ศธ.02 ยังไง",
+  "kind": "std02-login",
+  "must": [
+   "std2018.vec.go.th",
+   "0-5471-9552"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ล็อกอิน RMS ยังไง",
+  "kind": "rms-login",
+  "must": [
+   "rms.technicnan.ac.th",
+   "rms.technicnan.ac.th"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ตารางเรียนดูที่ไหน",
+  "kind": "std02-navigation",
+  "must": [
+   "ST_table.php?type_stu=1"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ตารางสอนครูภาคเรียนที่ 2",
+  "kind": "facts-timetable",
+  "must": [
+   "ST_tablekru.php?type_learn=2"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ขอใบรับรองผลการเรียนทำยังไง",
+  "kind": "std02-navigation",
+  "must": [
+   "ระบบคำร้อง Online"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "มีแบบฟอร์มลาพักไหม",
+  "kind": "facts-forms",
+  "must": [
+   "data/90.pdf"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ขอใบรับรองความประพฤติ",
+  "kind": "facts-forms",
+  "must": [
+   "data/88.pdf"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "แบบฟอร์มสำหรับนักศึกษามีอะไรบ้าง",
+  "kind": "facts-forms",
+  "must": [
+   "ST_form.php"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "กยศ. ติดต่อที่ไหน",
+  "kind": "facts-loan",
+  "must": [
+   "technicnan-studentloan64"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ห้องสมุดออนไลน์เข้าที่ไหน",
+  "kind": "facts-library",
+  "must": [
+   "nan.vlcloud.net"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "สมัครเรียนที่ไหน",
+  "kind": "facts-admission",
+  "must": [
+   "admission.vec.go.th"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "วิทยาลัยมีกี่แผนก",
+  "kind": "facts-departments",
+  "must": [
+   "18 แผนก",
+   "id_subdep=35"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "แผนกช่างยนต์อยู่ที่ไหน",
+  "kind": "facts-department",
+  "must": [
+   "id_subdep=47"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "เมคคาทรอนิกส์",
+  "kind": "facts-department",
+  "must": [
+   "id_subdep=55"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "แผนกเทคโนโลยีสารสนเทศ",
+  "kind": "facts-department",
+  "must": [
+   "id_subdep=35"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "แผนกยานยนต์ไฟฟ้า",
+  "kind": "facts-department",
+  "must": [
+   "id_subdep=59"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "แผนกบัญชี",
+  "kind": "facts-department",
+  "must": [
+   "id_subdep=34"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "งานทะเบียนอยู่ฝ่ายไหน",
+  "kind": "facts-work-unit",
+  "must": [
+   "id_subdep=11",
+   "ฝ่ายบริหารทรัพยากร"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "งานพัสดุ",
+  "kind": "facts-work-unit",
+  "must": [
+   "id_subdep=9"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "งานแนะแนว",
+  "kind": "facts-work-unit",
+  "must": [
+   "id_subdep=63"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "มีฝ่ายอะไรบ้าง",
+  "kind": "facts-divisions",
+  "must": [
+   "ฝ่ายวิชาการ",
+   "ฝ่ายกิจการนักเรียน"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ช่องทางร้องเรียน",
+  "kind": "facts-complaint",
+  "must": [
+   "appeal.php"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "รายงาน SAR ปี 2567",
+  "kind": "facts-quality",
+  "must": [
+   "SAR 2567"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "นโยบาย IT ของวิทยาลัย",
+  "kind": "facts-it_policy",
+  "must": [
+   "Firewall Policy"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ข่าวประชาสัมพันธ์ดูที่ไหน",
+  "kind": "facts-news",
+  "must": [
+   "total_new.php?type_d=1"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ประกาศจัดซื้อจัดจ้าง",
+  "kind": "facts-news",
+  "must": [
+   "type_d=5"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ประวัติวิทยาลัย",
+  "kind": "facts-about",
+  "must": [
+   "IS_his.php"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "หลักสูตร ปวส. 2563",
+  "kind": "facts-curriculum",
+  "must": [
+   "bit.ly/3gGYy1h"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "RMS กับ ศธ.02 ต่างกันยังไง",
+  "kind": "system-comparison",
+  "must": [
+   "std2018.vec.go.th",
+   "rms.technicnan.ac.th"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "เบอร์งานทะเบียน",
+  "kind": "facts-contact",
+  "must": [
+   "0-5471-9552",
+   "ไม่ได้ระบุเบอร์ตรง"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "เปิดสอนกี่แผนก",
+  "kind": "facts-departments",
+  "must": [
+   "แผนก"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "เวลาเปิดทำการของวิทยาลัยกี่โมง",
+  "kind": "facts-hours",
+  "must": [
+   "ไม่ได้ระบุเวลาทำการ"
+  ],
+  "must_not": [
+   "Saraban@",
+   "ถ.รอบกำแพง"
+  ]
+ },
+ {
+  "q": "แผนกการตลาดสมัครได้ไหม",
+  "kind": null,
+  "must": [],
+  "must_not": []
+ },
+ {
+  "q": "วันนี้อากาศเป็นอย่างไร",
+  "kind": null,
+  "must": [],
+  "must_not": []
+ },
+ {
+  "q": "ค่าเทอมเท่าไหร่",
+  "kind": "facts-fees",
+  "must": [
+   "ไม่ได้ระบุอัตรา",
+   "0-5471-9552"
+  ],
+  "must_not": []
+ },
+ {
+  "q": "ตอนนี้เปิดรับสมัครรอบไหนวันไหน",
+  "kind": "facts-admission",
+  "must": [
+   "admission.vec.go.th"
+  ],
+  "must_not": [
+   "วันที่"
+  ]
+ }
+]

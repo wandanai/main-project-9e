@@ -1,0 +1,50 @@
+{
+  "start_urls": [
+    "https://www.technicnan.ac.th/"
+  ],
+  "allowed_domains": [
+    "www.technicnan.ac.th",
+    "technicnan.ac.th",
+    "nan.vlcloud.net",
+    "std2018.vec.go.th",
+    "admission.vec.go.th",
+    "rms.technicnan.ac.th",
+    "ivers.vec.go.th",
+    "www.sites.google.com"
+  ],
+  "allowed_path_prefixes": {
+    "www.sites.google.com": [
+      "/view/technicnan-studentloan64/"
+    ]
+  },
+  "exclude_patterns": [
+    "(?i)(?:^|[/?.&=_-])(?:login|signin|logout|signout|admin(?:istrator)?|account|profile|dashboard|password|reset|forgot|register|signup)(?:[/?.&=_-]|$)",
+    "(?i)/(?:HR_detail\\.php|IS_(?:human|student|typehuman|doc)\\.php|ST_(?:name|table|tablekru|out|form)\\.php|(?:detail_pic|total_pic)\\.php|(?:student|learner)[^/?#]*)(?:[?#]|$)",
+    "(?i)(?:^|[/?.&=_-])(?:question|appeal|feedback|complaint|submit|send)(?:[/?.&=_-]|$)",
+    "(?i)(?:^|[/?.&=_-])(?:grades?|results?|transcripts?|scores?|marks?|attendance|records?|users?|national.?id|birth|dob)(?:[/?.&=_-]|$)",
+    "(?i)^https?://std2018\\.vec\\.go\\.th/web/Index\\.htm(?:\\?mode=index)?(?:&[^#]*)?$"
+  ],
+  "public_seed_urls": [],
+  "pdf_mode": "hinted",
+  "crawl_limits": {
+    "max_pages": 1000,
+    "max_depth": 5,
+    "refresh_after_days": 30,
+    "max_requests": 1200,
+    "max_requests_per_domain": 1200,
+    "max_queue_urls": 6000,
+    "max_links_per_page": 1000,
+    "max_external_links": 5000,
+    "max_file_links": 5000,
+    "max_html_bytes": 3000000,
+    "max_redirects": 4,
+    "delay_seconds": 2.0,
+    "max_pdfs": 40,
+    "max_pdf_bytes": 10000000,
+    "max_total_pdf_bytes": 60000000,
+    "max_pdf_pages": 40
+  },
+  "allow_patterns": [
+    "(?i)^https?://(?:www\\.)?technicnan\\.ac\\.th/HR_detail\\.php\\?id_subdep=(?:5|6|8|9|10|11|14|17|18|22|23|24|25|26|28|29|31|33|34|35|36|38|43|44|45|46|47|49|50|52|53|55|56|57|58|59|60|61|63|64|65|67|68)(?:&name_dep=[^&#]*)?$"
+  ]
+}
