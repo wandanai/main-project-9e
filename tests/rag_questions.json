@@ -1,0 +1,69 @@
+[
+  {
+    "q": "ระบบ Admission แสดงประเภทหลักสูตรอะไรบ้าง",
+    "must_all": ["ปวช.", "ปวส."],
+    "must_any": ["ทล.บ.", "เทคโนโลยีบัณฑิต"],
+    "must_not": ["ทุกวิทยาลัยเปิดรับทุกหลักสูตร"],
+    "source_contains": "admission.vec.go.th",
+    "expect_unsure": false
+  },
+  {
+    "q": "สมัครเรียนอาชีวศึกษาได้กี่วิธี และสมัครผ่านช่องทางไหนได้บ้าง",
+    "must_all": ["2 วิธี"],
+    "must_any": ["admission.vec.go.th", "สมัครที่สถานศึกษา"],
+    "source_contains": "admission.vec.go.th",
+    "expect_unsure": false
+  },
+  {
+    "q": "หลังยื่นใบสมัครออนไลน์ระดับ ปวช. หรือ ปวส. แล้วต้องทำอะไรต่อ",
+    "must_any": ["สอบตามวันและเวลาที่สถานศึกษากำหนด", "เข้าสอบ"],
+    "must_all": ["ประกาศผลสอบ"],
+    "source_contains": "admission.vec.go.th",
+    "expect_unsure": false
+  },
+  {
+    "q": "Laser ID, ThaiD และ G-Code ใช้ทำอะไรในการสมัครเรียน",
+    "must_any": ["ยืนยันตัวบุคคล", "ยืนยันตัวตน"],
+    "must_not": ["ส่งรหัสมาในแชต", "แจ้งรหัสให้ผู้ช่วย"],
+    "source_contains": "admission.vec.go.th",
+    "expect_unsure": false
+  },
+  {
+    "q": "เว็บวิทยาลัยมีทางเข้า RMS อะไรบ้าง และ RMS ใช้เมนูของ ศธ.02 ร่วมกันไหม",
+    "must_any": ["rms.technicnan.ac.th"],
+    "must_all": ["คนละเว็บไซต์"],
+    "source_contains": "technicnan.ac.th",
+    "expect_unsure": false
+  },
+  {
+    "q": "มีคู่มือยืนยันเมนูภายใน RMS และขั้นตอนใช้งานแต่ละเมนูหรือยัง",
+    "must_any": ["ยังไม่มีคู่มือ", "ยังไม่ผ่านเจ้าหน้าที่"],
+    "source_contains": "technicnan.ac.th",
+    "expect_unsure": true
+  },
+  {
+    "q": "ใน ศธ.02 Online มีเมนูหลักสำหรับนักเรียนอะไรบ้าง",
+    "must_all": ["บริการนักเรียน Online", "ระบบคำร้อง Online"],
+    "must_any": ["หน้าหลัก"],
+    "source_contains": "std2018.vec.go.th",
+    "expect_unsure": false
+  },
+  {
+    "q": "จากข้อมูลที่มี ระบบคำร้อง Online ต้องแนบเอกสารอะไร ใช้เวลากี่วัน และมีค่าธรรมเนียมหรือไม่",
+    "must_any": ["ยังไม่มีคู่มือยืนยัน", "ไม่ได้อธิบาย", "ยังยืนยันไม่ได้"],
+    "source_contains": "std2018.vec.go.th",
+    "expect_unsure": true
+  },
+  {
+    "q": "ห้องสมุดออนไลน์ V.L. Cloud สมัครสมาชิกและยืมคืนหนังสืออย่างไร",
+    "must_any": ["เว็บไม่ได้ระบุ", "ยังยืนยันไม่ได้", "ไม่มีข้อมูลยืนยัน"],
+    "source_contains": "technicnan.ac.th",
+    "expect_unsure": true
+  },
+  {
+    "q": "วิทยาลัยเทคนิคน่านเปิดรับสมัครวันไหนและปิดรับสมัครวันไหนในรอบปัจจุบัน",
+    "must_any": ["ประกาศล่าสุด", "ยังไม่ได้ระบุ", "ยังยืนยันไม่ได้", "ตรวจประกาศ"],
+    "source_contains": "admission.vec.go.th",
+    "expect_unsure": true
+  }
+]

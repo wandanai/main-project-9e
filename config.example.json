@@ -1,0 +1,17 @@
+{
+  "user_agent": "TechnicNanAssistant/1.0 (contact: YOUR_EMAIL)",
+  "timeout_seconds": 20,
+  "start_urls": [],
+  "allowed_domains": [],
+  "exclude_patterns": [
+    "(?i)(?:logout|signout|password-reset|forgot-password)",
+    "(?i)detail_pic\\.php",
+    "(?i)total_pic\\.php"
+  ],
+  "public_seed_urls": [],
+  "max_pages": 1000,
+  "max_depth": 5,
+  "refresh_after_days": 30,
+  "delay_seconds": 2.0,
+  "boilerplate_ratio": 0.5
+}
