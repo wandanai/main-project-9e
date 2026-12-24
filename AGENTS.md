@@ -17,3 +17,6 @@
 - `python -m unittest discover -s tests`
 - `python eval.py`
 - `python build_knowledge.py --check`
+
+## ทำงานร่วมกับ AI ตัวอื่น
+- แต่ละตัวใช้ branch ของตัวเอง (เช่น `jules/<หัวข้อ>`) และรวมงานผ่าน pull request
