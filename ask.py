@@ -548,7 +548,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         if show:
             yield "debug", f"\n[คำตอบตรง: {kind}]"
         secs = time.time() - t0
-        if log_enabled and not kind.startswith("safety-"):  # เรื่องอ่อนไหว ไม่เก็บลง log
+        if log_enabled and not kind.startswith(("safety-", "privacy-")):  # เรื่องอ่อนไหว/ชื่อบุคคล ไม่เก็บลง log
             log(cfg, question, text, [], secs, None)
         yield "done", {"text": text, "secs": secs, "kind": kind, "sources": []}
 
@@ -558,7 +558,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         return
 
     plain, plain_kind = guard.non_school_answer(question)
-    if plain and not guard.safety_followup(history)[0]:
+    if plain and not guard.safety_followup(history, question)[0]:
         yield from block(plain, plain_kind)
         return
 
@@ -578,7 +578,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
                 return
 
     # คุยต่อหลังเรื่องความปลอดภัย: ไม่ส่งให้โมเดลเล็กเดาเอง
-    followup, followup_kind = guard.safety_followup(history)
+    followup, followup_kind = guard.safety_followup(history, question)
     if followup:
         yield from block(followup, followup_kind)
         return
