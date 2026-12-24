@@ -1,0 +1,9 @@
+# Local runtime, crawled school content, indexes, and private ask logs
+.venv/
+data/
+config.json
+
+# Python cache and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
