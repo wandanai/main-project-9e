@@ -588,7 +588,10 @@ _HEADCOUNT = re.compile(
 
 
 def unavailable_answer(question):
-    """เรื่องที่ไม่มีข้อมูลในระบบแน่นอน: ตอบทันทีโดยไม่ค้น เพื่อไม่ให้ข้อความคนละเรื่องกลายเป็นคำตอบ"""
+    """เรื่องสถานที่และจำนวนคน: ตอบทันทีโดยไม่ค้น เพื่อไม่ให้ข้อความคนละเรื่องกลายเป็นคำตอบ"""
+    located = sf.building_answer(question)
+    if located:
+        return located, "location"
     place = _PLACE.search(question)
     if ((place and _WAY.search(question)) or _WAY_UNNUMBERED.search(question)) and not _NOT_A_ROUTE.search(question):
         where = place.group(0) if place else "สถานที่นี้"

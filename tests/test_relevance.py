@@ -51,8 +51,8 @@ class ReportedExampleTests(unittest.TestCase):
             self.assertIsNone(guard.arithmetic_answer(q), q)
 
     def test_room_direction_never_becomes_admission_steps(self):
-        text = self.assert_direct("วิธีไปเรียนห้อง 531", "no-route")
-        self.assertIn("ยังไม่มีข้อมูล", text)
+        text = self.assert_direct("วิธีไปเรียนห้อง 531", "location")
+        self.assertIn("อาคาร 5", text)
         self.assertIn("ห้อง 531", text)
         self.assertNotIn("สมัคร", text)
 

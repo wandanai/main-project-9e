@@ -40,7 +40,7 @@ class FixTests(unittest.TestCase):
             "ลูกจบม3จะสมัครต้องทำยังไง": "facts-admission",
             "เดินทางไปวิทยาลัยยังไง": "facts-contact",
             "ติดต่อฝ่ายปกครองยังไง": "facts-work-unit",
-            "ห้องน้ำอยู่ไหน": "no-route",
+            "ห้องน้ำอยู่ไหน": "location",
             "สนามบาสอยู่ไหน": "no-route",
             "wifi รหัสอะไร": "unverified",
             "ค่าสมัครเท่าไหร่": "unverified",
