@@ -2,6 +2,9 @@
 .venv/
 data/
 config.json
+.env
+.env.*
+*.log
 
 # Python cache and test artifacts
 __pycache__/

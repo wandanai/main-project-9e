@@ -397,6 +397,8 @@ def download_pdf(session, url, cfg, robots, byte_budget=None):
         if (not current or urlparse(current).scheme not in ("http", "https")
                 or not in_allowed_domain(current, cfg)):
             return None, "off_domain", 0
+        if matched_exclusion(current, cfg):  # รวมปลายทาง redirect เหมือนการดึง HTML
+            return None, "excluded", 0
         if not robots_allows(current, cfg, robots):
             return None, "robots", 0
         try:

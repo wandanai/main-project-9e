@@ -13,6 +13,7 @@
 import argparse
 import difflib
 import json
+import logging
 import re
 import sys
 import threading
@@ -540,7 +541,10 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
     """
     t0 = time.time()
     history = clean_history(history)
-    question = (question or "").strip()[:guard.MAX_QUESTION_CHARS]
+    full_question = guard.strip_invisible(question).strip()
+    question = full_question[:guard.MAX_QUESTION_CHARS]
+    # คำถามที่มีสัญญาณเครียดเป็นเรื่องอ่อนไหว ไม่เก็บลง log แม้จะตอบเรื่องเรียนตามปกติ
+    log_enabled = log_enabled and not guard.care_line(full_question)
 
     def block(text, kind):
         """ส่งคำตอบตรงหนึ่งก้อน บันทึก แล้วปิดรอบ"""
@@ -552,7 +556,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
             log(cfg, question, text, [], secs, None)
         yield "done", {"text": text, "secs": secs, "kind": kind, "sources": []}
 
-    urgent, urgent_kind = guard.priority_answer(question)
+    urgent, urgent_kind = guard.priority_answer(full_question)
     if urgent:
         yield from block(urgent, urgent_kind)
         return
@@ -567,7 +571,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         return
 
     routed = guard.prepare_question(question)
-    care = guard.care_line(question)
+    care = guard.care_line(full_question)
     forgot = guard.is_forgot(question)
     if not forgot:  # ลืมรหัส ต้องไม่ถูกตอบด้วยขั้นตอนเมนู
         for answer_fn in (lambda q: assist.answer(q, history), guard.unavailable_answer, guard.quick_answer, direct_navigation_answer,
@@ -652,7 +656,8 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
     if show:
         yield "debug", f"ค้นเจอ {len(hits)} ท่อน (คะแนนสูงสุด {best:.2f})\n"
         for i, (s, c) in enumerate(hits, 1):
-            yield "debug", f"--- [{i}] ระบบ={c.get('system', 'general')} คะแนน {s:.2f} {c['url']}\n{c['text'][:500]}\n"
+            yield "debug", guard.strip_invisible(
+                    f"--- [{i}] ระบบ={c.get('system', 'general')} คะแนน {s:.2f} {c['url']}\n{c['text'][:500]}\n")
         if low_evidence:
             yield "debug", "ไม่พบหลักฐานที่ผ่านเกณฑ์ จะขอคำแนะนำทั่วไปที่แยกจากข้อเท็จจริงของวิทยาลัย\n"
 
@@ -780,6 +785,11 @@ def log(cfg, question, text, hits, secs, stats, timings=None):
         print(f"(บันทึก log ไม่ได้: {exc.__class__.__name__})", file=sys.stderr)
 
 
+def _log_field(text):
+    """ปกปิดข้อมูลส่วนตัว และไม่ให้เนื้อหาปลอมเป็นหัวบล็อก log (มีผลกับการลบตามอายุ)"""
+    return re.sub(r"(?m)^#####", " #####", rc.redact_sensitive_text(text))
+
+
 def _write_log(cfg, question, text, hits, secs, stats, retention_days, timings=None):
     rc.DATA.mkdir(exist_ok=True)
     path = rc.DATA / "ask_log.txt"
@@ -789,8 +799,8 @@ def _write_log(cfg, question, text, hits, secs, stats, retention_days, timings=N
         f"##### {datetime.now().astimezone():%Y-%m-%d %H:%M:%S} | {cfg['chat_model']} | {secs:.1f}s"
         + (f" | prompt {used} tokens" if used else ""),
         *([f"เวลา: {format_timings(timings, stats)}"] if timings else []),
-        f"Q: {rc.redact_sensitive_text(question)}",
-        f"A: {rc.redact_sensitive_text(text)}",
+        f"Q: {_log_field(question)}",
+        f"A: {_log_field(text)}",
         "แหล่งข้อมูล: " + "; ".join(f"{s:.2f} {rc.redact_sensitive_text(c['url'])}" for s, c in hits),
         "",
     ]
@@ -823,7 +833,10 @@ def main():
             path.unlink()
         print("ลบ ask_log.txt แล้ว" if path.exists() is False else "ลบ log ไม่สำเร็จ")
         return
-    redact_existing_log(cfg.get("ask_log_retention_days", 30))
+    try:
+        redact_existing_log(cfg.get("ask_log_retention_days", 30))
+    except (OSError, TypeError, ValueError) as exc:
+        print(f"(ตรวจ log เดิมไม่ได้: {exc.__class__.__name__})", file=sys.stderr)
     if args.model:
         cfg["chat_model"] = args.model
 
@@ -867,6 +880,10 @@ def main():
             reply = answer(cfg, index, q, args.show, history, log_enabled=not args.no_log)
         except rc.OllamaError as e:
             print("\nผิดพลาด:", e)
+            continue
+        except Exception as e:  # ไม่แสดง traceback/ข้อมูลภายในให้ผู้ใช้
+            logging.getLogger(__name__).debug("ตอบคำถามไม่สำเร็จ", exc_info=True)
+            print(f"\nขออภัย ตอบคำถามนี้ไม่สำเร็จ ({e.__class__.__name__}) ถามใหม่ได้เลยครับ")
             continue
         history = clean_history(history + [(q, reply)])
 

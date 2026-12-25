@@ -14,6 +14,7 @@ import re
 import uuid
 from array import array
 from collections import Counter
+from collections.abc import Iterator
 from operator import mul
 from pathlib import Path
 from typing import Any
@@ -52,6 +53,8 @@ def load_rag_config(path=None):
         cfg = json.loads(p.read_text(encoding="utf-8"))
     except OSError as exc:
         raise OllamaError(f"อ่านไฟล์ตั้งค่าไม่ได้: {p} ({exc.__class__.__name__})") from exc
+    except UnicodeDecodeError as exc:
+        raise OllamaError(f"ไฟล์ตั้งค่าต้องเข้ารหัสแบบ UTF-8: {p}") from exc
     except json.JSONDecodeError as exc:
         raise OllamaError(f"ไฟล์ตั้งค่า JSON ไม่ถูกต้อง: {p} บรรทัด {exc.lineno}") from exc
     if not isinstance(cfg, dict):
@@ -116,6 +119,24 @@ def load_rag_config(path=None):
             raise OllamaError(f"รูปแบบ regex ใน query_expansions รายการที่ {i + 1} ไม่ถูกต้อง") from exc
         if any(not isinstance(query, str) for query in rule["queries"]):
             raise OllamaError(f"queries ใน query_expansions รายการที่ {i + 1} ต้องเป็นข้อความ")
+        try:
+            for query in rule["queries"]:
+                query.format(question="", school="")
+        except (KeyError, IndexError, ValueError, AttributeError) as exc:
+            raise OllamaError(f"query_expansions รายการที่ {i + 1} ใช้ได้เฉพาะ {{question}} และ {{school}}") from exc
+    bonus = cfg.get("knowledge_bonus", 0.0)
+    if isinstance(bonus, bool) or not isinstance(bonus, (int, float)) or not 0.0 <= bonus <= 1.0:
+        raise OllamaError("ค่า knowledge_bonus ต้องอยู่ระหว่าง 0.0 ถึง 1.0")
+    if "knowledge_chunk_chars" in cfg:
+        bounded_int("knowledge_chunk_chars", 100, 10000)
+    patterns = cfg.get("skip_url_patterns", [])
+    try:
+        if not isinstance(patterns, list):
+            raise TypeError
+        for pattern in patterns:
+            re.compile(pattern)
+    except (TypeError, re.error) as exc:
+        raise OllamaError("skip_url_patterns ต้องเป็นรายการ regex ที่ถูกต้อง") from exc
     return cfg
 
 
@@ -128,7 +149,7 @@ def redact_sensitive_text(text):
         r"((?:รหัสผ่าน|password|passwd|พาสเวิร์ด|username|ชื่อผู้ใช้|รหัส(?=\s*(?:คือ|[:=])(?!\s*\d{5}-\d{4})\s*[A-Za-z0-9!@#$%^&*_\-])|(?<![a-z])(?:pass|pw)(?=\s*[:=])|พาส(?!เวิร์ด))(?:\s*(?:ของ)?\s*(?:ฉัน|ผม|หนู|เรา))?"
         r"\s*(?:(?:คือ|is|[:=])\s*|เป็น\s*(?=[A-Za-z0-9!@#$%^&*_\-]{3,})|\s+(?=[A-Za-z0-9!@#$%^&*_\-]{3,})))([^\s,;]+)", re.IGNORECASE
     )
-    mobile_re = re.compile(r"(?<!\d)0[689]\d[-\s]?\d{3}[-\s]?\d{4}(?!\d)")
+    mobile_re = re.compile(r"(?<!\d)(?:\+66[-.\s]?|[0๐])[689๖๘๙]\d[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)")
     student_id_re = re.compile(r"(?<![\d./=_-])\d{10,11}(?![\d./_-])")
     secret_query_re = re.compile(r"([?&](?:token|session|auth|password|passwd|csrf|secret|ticket|code|email|username|student|phone|national.?id)=[^&#\s]+)", re.IGNORECASE)
     own_code_re = re.compile(  # "รหัส rms ของหนู 1234" / "รหัส rms 1234"
@@ -401,6 +422,21 @@ def _model_missing(r):
     return r.status_code == 404 and "model" in r.text.lower()
 
 
+def _vectors_from(response, key):
+    """อ่านเวกเตอร์จากคำตอบ Ollama; รูปแบบผิดต้องกลายเป็น OllamaError ไม่ใช่ล้มทั้งโปรแกรม"""
+    try:
+        value = response.json()[key]
+        rows = value if key == "embeddings" else [value]
+        if not isinstance(rows, list) or any(
+            not isinstance(row, list) or any(type(x) not in (int, float) or not math.isfinite(x) for x in row)
+            for row in rows
+        ):
+            raise TypeError("ไม่ใช่เวกเตอร์ตัวเลข")
+    except (ValueError, KeyError, TypeError) as exc:
+        raise OllamaError("Ollama ส่งข้อมูลผิดรูปแบบ กรุณาลองใหม่") from exc
+    return rows
+
+
 def embed_texts(cfg, texts, progress=None):
     model, vecs, legacy = cfg["embed_model"], [], False
     step = max(1, min(int(cfg.get("embed_batch_size", 4)), 64))
@@ -413,7 +449,7 @@ def embed_texts(cfg, texts, progress=None):
             if _model_missing(r):
                 raise OllamaError(f"ยังไม่ได้โหลดโมเดล {model} -> ollama pull {model}")
             if r.status_code == 200:
-                vecs += r.json()["embeddings"]
+                vecs += _vectors_from(r, "embeddings")
             elif r.status_code == 404:
                 legacy = True  # Ollama รุ่นเก่าไม่มี /api/embed
             else:
@@ -428,7 +464,7 @@ def embed_texts(cfg, texts, progress=None):
                     raise OllamaError(f"ยังไม่ได้โหลดโมเดล {model} -> ollama pull {model}")
                 if r.status_code != 200:
                     raise OllamaError(f"Ollama ตอบ HTTP {r.status_code}: {r.text[:200]}")
-                vecs.append(r.json()["embedding"])
+                vecs += _vectors_from(r, "embedding")
         if progress:
             progress(min(i + step, len(texts)), len(texts))
     if len(vecs) != len(texts) or any(not vector for vector in vecs):
@@ -444,7 +480,7 @@ def normalize(v):
     return [x / n for x in v]
 
 
-def chat_stream(cfg, messages):
+def chat_stream(cfg, messages) -> Iterator[tuple[str, Any]]:
     """ส่งข้อความทีละส่วน: ('text', ข้อความ) ... แล้วปิดด้วย ('done', สถิติ)"""
     body = {
         "model": cfg["chat_model"],
@@ -481,9 +517,14 @@ def chat_stream(cfg, messages):
             d = json.loads(line)
         except ValueError:
             raise OllamaError("Ollama ส่งข้อมูลผิดรูปแบบ กรุณาลองใหม่")
+        if not isinstance(d, dict):
+            raise OllamaError("Ollama ส่งข้อมูลผิดรูปแบบ กรุณาลองใหม่")
         if "error" in d:
-            raise OllamaError(d["error"])
-        piece = d.get("message", {}).get("content", "")
+            raise OllamaError(str(d["error"])[:200])
+        message = d.get("message", {})
+        piece = message.get("content", "") if isinstance(message, dict) else None
+        if not isinstance(piece, str):
+            raise OllamaError("Ollama ส่งข้อมูลผิดรูปแบบ กรุณาลองใหม่")
         if piece:
             yield "text", piece
         if d.get("done"):

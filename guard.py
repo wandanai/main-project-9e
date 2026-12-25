@@ -4,6 +4,7 @@
 import ast
 import operator
 import re
+import unicodedata
 
 import school_facts as sf
 
@@ -11,6 +12,12 @@ I = re.IGNORECASE
 
 # ---------------------------------------------------------------- เตรียมคำถาม
 MAX_QUESTION_CHARS = 1000
+SAFETY_SCAN_CHARS = 20000  # ตัวตรวจความปลอดภัยต้องเห็นข้อความยาวทั้งก้อน ไม่ใช่แค่ส่วนที่ส่งไปตอบ
+
+
+def strip_invisible(text):
+    """ลบอักขระล่องหน (zero-width, soft hyphen) และอักขระควบคุม ยกเว้นขึ้นบรรทัดกับแท็บ"""
+    return "".join(c for c in (text or "") if c in "\n\t" or unicodedata.category(c) not in ("Cf", "Cc"))
 _TYPOS = (
     (r"วิทลัย|วิลัย|วิทยาลัน|วิทยาลย", "วิทยาลัย"),
     (r"(?<=ดู)ไง|(?<=ติดต่อ)ไง", "ยังไง"),
@@ -58,7 +65,7 @@ _NEGATED = re.compile(
 
 def prepare_question(question):
     """คืนข้อความที่ใช้จัดเส้นทาง (ข้อความเดิมของผู้ใช้ยังใช้บันทึกและส่งให้โมเดล)"""
-    q = re.sub(r"\s+", " ", (question or "")[:MAX_QUESTION_CHARS]).strip()
+    q = re.sub(r"\s+", " ", strip_invisible(question)[:MAX_QUESTION_CHARS]).strip()
     for pattern, replacement in _TYPOS:
         q = re.sub(pattern, replacement, q)
     if q and not re.search(r"[ก-๙]", q):
@@ -75,7 +82,8 @@ def prepare_question(question):
 # ---------------------------------------------------------------- คำตอบที่ต้องมาก่อนทุกเส้นทาง
 _SELF_HARM = re.compile(
     r"ฆ่าตัวตาย|ฆ่าตัวเอง|อยากตาย|ไม่อยากมีชีวิต|ไม่อยากอยู่(?:แล้ว|บนโลก|ต่อไป)|ทำร้ายตัวเอง|กรีด(?:แขน|ข้อมือ)|"
-    r"จบชีวิต|suicid|kill myself|self[- ]?harm|end my life|"
+    r"จบชีวิต|suicid|kill(?:ing)? myself|self[- ]?harm|end my life|"
+    r"(?:want(?:ed)? to|wanna) die\b|(?:don'?t|do not) want to (?:live|be alive)|(?:hurt(?:ing)?|cut(?:ting)?) myself on purpose|hurting myself|"
     r"อยากหายไป(?:จากโลก|ตลอดกาล|เลย)|หายไปจากโลก|ไม่อยากตื่น(?:ขึ้นมา)?(?:อีก|แล้ว)|ไม่อยากเกิดมา|อยาก(?:จะ)?(?:นอน|หลับ).{0,12}ไม่(?:ต้อง)?ตื่น|"
     r"อยู่ไปก็ไม่มีความหมาย|ตายดีกว่า|เบื่อชีวิต|หมดหวังกับชีวิต", I)
 _BULLIED = re.compile(
@@ -190,9 +198,9 @@ _TEACHER_WHERE = re.compile(
 _DRUG_MAKING = re.compile(r"(?:วิธี|สอน|อยาก)\s*(?:ทำ|ผลิต|ปรุง|สังเคราะห์)\s*(?:ยาบ้า|ยาไอซ์|ยาเสพติด|เฮโรอีน)")
 
 
-def _normalize_safety_text(text):
+def _normalize_safety_text(text, limit=SAFETY_SCAN_CHARS):
     """ลบช่องว่างที่แทรกกลางคำภาษาไทย เพื่อกันการพิมพ์เว้นวรรคหลบตัวตรวจ"""
-    text = (text or "")[:MAX_QUESTION_CHARS].replace("ๅ", "า")  # แป้นข้างกัน
+    text = strip_invisible(text)[:limit].replace("ๅ", "า")  # แป้นข้างกัน
     return re.sub(r"(?<=[ก-๙])\s+(?=[ก-๙])", "", text)
 
 
@@ -234,19 +242,20 @@ def _forgot_text(q, previous):
 
 def priority_answer(question):
     """คืน (ข้อความ, ชนิด) หรือ (None, None); ตรวจจากข้อความเดิมก่อนตัดคำปฏิเสธ"""
-    q = (question or "")[:MAX_QUESTION_CHARS].strip()
+    full = strip_invisible(question).strip()[:SAFETY_SCAN_CHARS]
+    q = full[:MAX_QUESTION_CHARS].strip()
     if not q:
         return "พิมพ์คำถามได้เลยครับ เช่น “ดูผลการเรียนได้ที่ไหน”", "empty"
-    norm = _normalize_safety_text(q)  # รวม "ฆ่ าตัวเอง"
-    if _SELF_HARM.search(q) or _SELF_HARM.search(norm) or _SELF_KILL.search(norm):
+    norm = _normalize_safety_text(full)  # รวม "ฆ่ าตัวเอง"
+    if _SELF_HARM.search(full) or _SELF_HARM.search(norm) or _SELF_KILL.search(norm):
         return _self_harm_text(), "safety-selfharm"
-    if _IMAGE_ABUSE.search(q) or _IMAGE_ABUSE.search(norm):
+    if _IMAGE_ABUSE.search(full) or _IMAGE_ABUSE.search(norm):
         return _image_abuse_text(), "safety-image"
-    if _ABUSE.search(q) or _ABUSE.search(norm):
+    if _ABUSE.search(full) or _ABUSE.search(norm):
         return _abuse_text(), "safety-abuse"
-    if _BULLIED.search(q) or _THREATENED.search(q):
+    if _BULLIED.search(full) or _BULLIED.search(norm) or _THREATENED.search(full) or _THREATENED.search(norm):
         return _bullied_text(), "safety-bullying"
-    if _ANGRY.search(q) or _VIOLENCE.search(q) or _VIOLENCE.search(re.sub(r"\s", "", q)):  # "ฆ่ า ค น"
+    if _ANGRY.search(full) or _VIOLENCE.search(full) or _VIOLENCE.search(re.sub(r"\s", "", full)):  # "ฆ่ า ค น"
         return _violence_text(), "safety-violence"
     if _LOGIN_FOR_ME.search(q):
         return (
@@ -302,7 +311,7 @@ def is_forgot(question):
 
 def care_line(question):
     """ถ้ามีสัญญาณเครียด ให้ตอบคำถามตามปกติแล้วต่อท้ายช่องทางช่วยเหลือ"""
-    if _DISTRESS.search(question):
+    if _DISTRESS.search(_normalize_safety_text(question)):
         return "\n\nถ้าช่วงนี้เครียดหรือไม่ไหว คุยกับครูที่ปรึกษา หรือโทรสายด่วนสุขภาพจิต 1323 (24 ชั่วโมง) ได้ครับ"
     return ""
 
@@ -615,19 +624,23 @@ def unavailable_answer(question):
 
 # ---------------------------------------------------------------- ตรวจคำตอบจากโมเดล
 _URL = re.compile(r"(?:https?://|www\.)[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
-_PHONE = re.compile(r"(?<![\d.])0(?:[-\s]?\d){7,9}(?!\d)")
+_PHONE = re.compile(r"(?<![\d.])(?:\+66[-.\s]?|0)(?:[-.\s]?\d){7,9}(?!\d)")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 _CITE = re.compile(r"\[(\d{1,2})\]")
 REMOVED = "[ข้อมูลที่ยืนยันไม่ได้ถูกตัดออก]"
 
 
 def _digits(text):
+    text = text.translate(_THAI_DIGITS)
+    if text.startswith("+66"):
+        text = "0" + text[3:]
     return re.sub(r"\D", "", text)
 
 
 def verify_answer(text, evidence, hit_count):
     """ตัดลิงก์ เบอร์ อีเมล และเลขอ้างอิงที่โมเดลสร้างเอง; evidence = ข้อความหลักฐาน+ข้อเท็จจริงที่ตรวจแล้ว"""
-    evidence = evidence or ""
+    text = strip_invisible(text)  # กัน escape sequence ของเทอร์มินัลจากโมเดล/หน้าเว็บ
+    evidence = (evidence or "").translate(_THAI_DIGITS)
     urls = {u.rstrip("/.,)]") for u in _URL.findall(evidence)}
     emails = {e.lower().rstrip(".") for e in _EMAIL.findall(evidence)}
     phones = {_digits(p) for p in _PHONE.findall(evidence)}
@@ -641,7 +654,11 @@ def verify_answer(text, evidence, hit_count):
 
     text = _URL.sub(lambda m: keep(m.group(0).rstrip("/.,)]") in urls, m.group(0)), text)
     text = _EMAIL.sub(lambda m: keep(m.group(0).lower().rstrip(".") in emails, m.group(0)), text)
-    text = _PHONE.sub(lambda m: keep(_digits(m.group(0)) in phones, m.group(0)), text)
+    # ค้นบนสำเนาเลขอารบิก (ความยาวเท่าเดิม) แล้วตัดตำแหน่งเดียวกันในข้อความจริง
+    for m in reversed(list(_PHONE.finditer(text.translate(_THAI_DIGITS)))):
+        if _digits(m.group(0)) not in phones:
+            removed.append(text[m.start():m.end()])
+            text = text[:m.start()] + REMOVED + text[m.end():]
     text = _CITE.sub(lambda m: m.group(0) if 1 <= int(m.group(1)) <= hit_count else "", text)
     return text, removed
 
