@@ -64,8 +64,3 @@ python measure.py                # วัดเวลาและเส้นท
 
 ## การ์ดจอ 6GB
 ค่าใน `rag_config.json` ให้โมเดลค้างในหน่วยความจำ 30 นาที ตรวจด้วย `ollama ps` ถ้าโมเดลไม่ขึ้น `100% GPU` ให้ตั้ง `OLLAMA_FLASH_ATTENTION=1` และ `OLLAMA_KV_CACHE_TYPE=q8_0` แล้วเปิด Ollama ใหม่
-
-## การทำงานร่วมกัน
-Claude ดูแลและแก้ไขโค้ด ส่วน v0 เป็นที่ปรึกษา กติกาอยู่ใน `AGENTS.md`
-
-รีโปนี้ผูกกับ [โปรเจกต์ v0](https://v0.app/chat/projects/prj_b7YK0t0xLpwybWNjBtefbNBSn8Pt) และ merge เข้า `main` จะสั่ง deploy อัตโนมัติ
