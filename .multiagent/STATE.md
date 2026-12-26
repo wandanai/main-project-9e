@@ -1,9 +1,9 @@
 # STATE
 
-- อัปเดต: 2026-12-26 โดย Agent 3 (QA/Release)
+- อัปเดต: 2026-12-26 โดย Agent 1 (วางแผนรอบ 2)
 - รอบที่ 1 ปิดแล้ว ออกเป็น `v3` (`main` = `v3` ยกเว้น README ของ `v3` ที่เป็น changelog)
-- Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 1**
+- Cycle branch: `claude/agent1-plan-cycle2`
+- คิวถัดไป: **Agent 2**
 - Quality gate: unittest 214 · eval 42/42 · knowledge ตรงกัน
 - ยังไม่เคยวัด: RAG กับ Ollama จริง, crawl เว็บจริง, Windows
 
@@ -16,3 +16,5 @@
 2. เบอร์มือถือใดบนเว็บวิทยาลัยที่ควรเก็บ ไม่ปกปิด
 3. ผู้รับผิดชอบข้อมูล (`OWNER` ใน `school_facts.py`)
 4. ลบ branch ทดสอบ `claude/push-*`, `v0/test-push` (เซสชันลบเองไม่ได้)
+5. รัน `python index.py`, `python eval.py --retrieval`, `python eval.py --rag` บนเครื่องที่มี Ollama แล้วส่งผล
+6. ส่งตัวอย่างคำถามจริงที่บอตปฏิเสธทั้งที่ควรตอบได้ (ลบข้อมูลส่วนบุคคลก่อน)
