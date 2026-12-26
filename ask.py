@@ -352,10 +352,11 @@ def retrieve_hits(cfg, index, question, embed=None, pool=80):
 
     hits, per_url = Hits(), {}
     for score, chunk in ranked:
-        if per_url.get(chunk["url"], 0) >= 2:
+        source = rc.source_key(chunk)
+        if per_url.get(source, 0) >= 2:
             continue
         hits.append((score, chunk))
-        per_url[chunk["url"]] = per_url.get(chunk["url"], 0) + 1
+        per_url[source] = per_url.get(source, 0) + 1
         if len(hits) >= cfg["top_k"]:
             break
     hits.timings = {"queries": len(queries), "embed": embed_secs,
@@ -408,6 +409,8 @@ def retrieval_question(question, history):
     anchor = topic_anchor(question, history)
     if anchor:
         return f"{anchor} {question}"[:400]
+    if relevance.names_new_subject(question):
+        return question
     size = len(compact_navigation_question(question))
     if (size < 25 and not relevance.has_topic(question)) or (size < 60 and FOLLOW_UP_CUE.search(question.strip())):
         return f"{history[-1][0]} {question}"[:400]

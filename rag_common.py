@@ -704,12 +704,19 @@ def _ranked_positions(index, qvecs, bonus, allowed, pool):
     return out
 
 
+def source_key(chunk):
+    """หน่วยที่จำกัด 2 ท่อน: knowledge/ นับต่อหัวข้อ (ไฟล์เดียวมีหลายเรื่องใช้ URL เดียว) หน้าเว็บนับต่อ URL"""
+    if chunk.get("kind") == "knowledge":
+        return chunk["url"], chunk.get("label", "")
+    return chunk["url"], ""
+
+
 def search_many(index, qvecs, k, queries, knowledge_bonus=0.0, pool=80, systems=None):
     """ค้นแบบผสม semantic + คำที่ตรงกัน สำหรับหลายคำค้นพร้อมกัน
 
     1) กรองระบบ (`systems`) ก่อนจัดอันดับ เพื่อไม่ให้ท่อนของระบบอื่นกินที่จนเหลือผลว่าง
     2) คิดคะแนน semantic   3) ปรับด้วยคำที่ตรงกันเฉพาะ `pool` ท่อนบนสุด (n-gram ของท่อนคิดครั้งเดียวแล้วจำไว้)
-    4) ท่อนจาก knowledge/ ได้โบนัสเล็กน้อย   5) จำกัดไม่เกิน 2 ท่อนต่อ URL
+    4) ท่อนจาก knowledge/ ได้โบนัสเล็กน้อย   5) จำกัดไม่เกิน 2 ท่อนต่อแหล่ง (ดู source_key)
     """
     chunks = index["chunks"]
     bonus = [knowledge_bonus if c.get("kind") == "knowledge" else 0.0 for c in chunks]
@@ -731,10 +738,10 @@ def search_many(index, qvecs, k, queries, knowledge_bonus=0.0, pool=80, systems=
         scored.sort(key=lambda x: -x[0])
         selected, per_url = [], Counter()
         for score, chunk in scored:
-            if per_url[chunk["url"]] >= 2:
+            if per_url[source_key(chunk)] >= 2:
                 continue
             selected.append((score, chunk))
-            per_url[chunk["url"]] += 1
+            per_url[source_key(chunk)] += 1
             if len(selected) == k:
                 break
         results.append(selected)
