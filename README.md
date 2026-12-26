@@ -31,6 +31,8 @@ python build_knowledge.py
 python index.py
 ```
 
+ถ้าแก้ `knowledge/`, crawl ใหม่ หรือเปลี่ยนค่าตัดท่อน `ask.py` จะเตือนให้รัน `python index.py` อีกครั้ง
+
 ## ถามคำถาม
 ```
 python ask.py                          # ถามต่อเนื่อง (พิมพ์ new เริ่มหัวข้อใหม่, exit ออก)
@@ -45,6 +47,7 @@ python ask.py --clear-log              # ลบ log
 python -m unittest discover -s tests
 python eval.py                   # คำตอบตรง ไม่ต้องเปิด Ollama
 python eval.py --rag             # ส่วนค้นและโมเดล ต้องเปิด Ollama
+python eval.py --retrieval       # วัดการค้นคืน (ไม่มีดัชนีจะวัดแบบคำตรงกัน; บังคับด้วย --lexical)
 python build_knowledge.py --check
 python measure.py                # วัดเวลาและเส้นทาง
 ```
