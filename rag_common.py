@@ -6,6 +6,7 @@
   3) เรียก Ollama: แปลงเป็นเวกเตอร์ (embedding) และถามตอบ (chat)
   4) ค้นท่อนที่ใกล้คำถามที่สุดด้วย cosine similarity
 """
+import hashlib
 import json
 import logging
 import math
@@ -414,6 +415,36 @@ def collect_chunks(cfg):
     return build_chunks(docs, cfg) + k_chunks, stats, k_used, k_chunks, k_skipped
 
 
+_CHUNKING_KEYS = ("chunk_chars", "overlap_lines", "min_page_chars", "dup_min_pages", "dup_min_line_chars",
+                  "knowledge_chunk_chars", "skip_url_patterns")
+
+
+def _chunking_settings(cfg):
+    return {key: cfg.get(key) for key in _CHUNKING_KEYS}
+
+
+def chunk_fingerprint(chunks):
+    """ลายนิ้วมือของเนื้อหาท่อน (ไม่ขึ้นกับเวลาแก้ไฟล์หรือเวลาที่ crawl)"""
+    data = [[c.get(key, "") for key in ("url", "label", "text", "kind", "system")] for c in chunks]
+    return hashlib.sha256(json.dumps(data, ensure_ascii=False).encode("utf-8", errors="replace")).hexdigest()
+
+
+def index_staleness(meta, cfg):
+    """คืนข้อความเตือนถ้าดัชนีอาจไม่ตรงกับข้อมูลปัจจุบัน หรือ None"""
+    rebuild = "กรุณารัน py index.py เพื่อสร้างดัชนีใหม่"
+    if not meta.get("fingerprint"):
+        return f"ดัชนีรุ่นเก่าไม่มีข้อมูลสำหรับตรวจความล้าสมัย {rebuild}"
+    if meta.get("chunking") != _chunking_settings(cfg):
+        return f"ค่าตัดท่อนเปลี่ยนหลังสร้างดัชนี {rebuild}"
+    try:
+        current = chunk_fingerprint(collect_chunks(cfg)[0])
+    except (OllamaError, OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        return f"ตรวจไม่ได้ว่าดัชนีตรงกับข้อมูลปัจจุบันหรือไม่ ({exc.__class__.__name__})"
+    if current != meta["fingerprint"]:
+        return f"ข้อมูลใน knowledge/ หรือ data/clean เปลี่ยนหลังสร้างดัชนี {rebuild}"
+    return None
+
+
 # ------------------------------------------------------------------ เรียก Ollama
 def _call(cfg, path, body, stream=False):
     try:
@@ -579,6 +610,7 @@ def save_index(chunks, vectors, cfg):
     meta = {
         "embed_model": cfg["embed_model"], "dim": dim, "count": len(chunks),
         "vectors_file": vector_name, "chunks_file": chunks_name,
+        "fingerprint": chunk_fingerprint(chunks), "chunking": _chunking_settings(cfg),
     }
     _write_atomic(
         INDEX / "meta.json",

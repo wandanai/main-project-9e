@@ -858,6 +858,10 @@ def main():
         print(f"ดัชนีใช้ embedding {index['meta']['embed_model']} แต่ตั้งค่าเป็น {cfg['embed_model']} "
               "จึงปิดการค้นหาชั่วคราวเพื่อไม่ให้ได้ผลลัพธ์ผิด กรุณารัน py index.py เพื่อสร้างดัชนีใหม่")
         index = None
+    if index is not None:
+        stale = rc.index_staleness(index["meta"], cfg)
+        if stale:
+            print("คำเตือน:", stale)
 
     if args.question:
         try:
