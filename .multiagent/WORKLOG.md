@@ -17,3 +17,8 @@
 - T3: ลายนิ้วมือท่อนใน `meta.json` และคำเตือนดัชนีล้าสมัยใน `ask.py`
 - T4: `.github/workflows/ci.yml` (ผ่านบน PR #9)
 - ผลก่อน/หลัง: `docs/RETRIEVAL_BASELINE.md`
+
+## 2026-12-26 — Agent 3
+- ตรวจ diff ของ Agent 4/1/2, รัน quality gate, ค้น secret ในประวัติ Git ตามรูปแบบ (ไม่พบ)
+- แก้สัญญาณอันตรายที่หลุด และการตัดวันที่เป็นเบอร์โทร; `tests/test_release_review.py`
+- ปิดรอบ 1 เป็น `v3`
