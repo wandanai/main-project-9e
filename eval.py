@@ -8,6 +8,7 @@ kind = null หมายถึงต้องไม่มีคำตอบต�
 import json
 import sys
 import time
+from array import array
 from pathlib import Path
 
 import ask
@@ -146,7 +147,96 @@ def run_rag(path=None):
     return 0 if accuracy >= threshold else 1
 
 
+def _is_source(case, chunk):
+    return case["source_contains"] in chunk.get("url", "") and case.get("text_contains", "") in chunk.get("text", "")
+
+
+def lexical_index(chunks):
+    """ดัชนีเวกเตอร์ศูนย์: เหลือเฉพาะคะแนนคำตรงกัน ใช้ได้โดยไม่มี Ollama (ไม่ใช่คุณภาพ semantic)"""
+    return {"meta": {"dim": 1}, "chunks": chunks, "vectors": array("f", [0.0]) * len(chunks)}
+
+
+def _zero_vectors(_cfg, texts):
+    return [[0.0] for _ in texts]
+
+
+def run_retrieval(cases, cfg, index, lexical):
+    """วัดการค้นคืนด้วยเส้นทางเดียวกับ ask.py: คืนสรุปตัวเลขและผลรายข้อ"""
+    import ask
+    import guard
+    import relevance
+
+    rows = []
+    for case in cases:
+        question = case["q"]
+        history = ask.clean_history([(q, "ตอบ") for q in case.get("history", [])])
+        routed = guard.prepare_question(question) or question
+        search_question = ask.retrieval_question(routed, history)
+        if lexical:  # pool = ทุกท่อน เพราะคะแนน semantic เท่ากันหมด
+            hits = ask.retrieve_hits(cfg, index, search_question, embed=_zero_vectors, pool=len(index["chunks"]))
+        else:
+            hits = ask.retrieve_hits(cfg, index, search_question)
+        # โหมดคำตรงกันไม่มีคะแนน semantic จึงใช้ min_score ไม่ได้
+        kept = relevance.relevant_hits(ask.evidence_question(routed, search_question), hits,
+                                       0.0 if lexical else cfg["min_score"])
+        row = {"q": question, "expect_unsure": bool(case.get("expect_unsure")),
+               "follow_up": bool(history), "evidence": len(kept), "rank": 0, "cut": False}
+        if not row["expect_unsure"]:
+            row["rank"] = next((n for n, (_, c) in enumerate(hits, 1) if _is_source(case, c)), 0)
+            row["cut"] = bool(row["rank"]) and not any(_is_source(case, c) for _, c in kept)
+        rows.append(row)
+
+    answerable = [r for r in rows if not r["expect_unsure"]]
+    count = len(answerable) or 1
+    summary = {
+        "cases": len(rows), "answerable": len(answerable),
+        "unsure": len(rows) - len(answerable), "follow_up": sum(r["follow_up"] for r in rows),
+        "hit@1": sum(r["rank"] == 1 for r in answerable) / count,
+        "hit@5": sum(0 < r["rank"] <= 5 for r in answerable) / count,
+        "mrr": sum(1 / r["rank"] for r in answerable if r["rank"]) / count,
+        "cut_by_filter": sum(r["cut"] for r in answerable),
+        "usable": sum(bool(r["rank"]) and not r["cut"] for r in answerable),
+        "unsure_with_evidence": sum(bool(r["evidence"]) for r in rows if r["expect_unsure"]),
+    }
+    return summary, rows
+
+
+def main_retrieval():
+    import rag_common as rc
+
+    path = Path(__file__).parent / "tests" / "retrieval_questions.json"
+    cases = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        cfg = rc.load_rag_config()
+        index = None if "--lexical" in sys.argv else rc.load_index()
+        lexical = index is None
+        if lexical:
+            index = lexical_index(rc.collect_chunks(cfg)[0])
+            print("โหมดคำตรงกันอย่างเดียว (ไม่มีดัชนี/Ollama): ตัวเลขนี้ไม่ใช่คุณภาพ semantic และไม่ได้ใช้ min_score")
+        elif index["meta"]["embed_model"] != cfg["embed_model"]:
+            print("โมเดล embedding ไม่ตรงกับดัชนี กรุณารัน py index.py ใหม่")
+            return 2
+        else:
+            print(f"โหมดดัชนีจริง ({cfg['embed_model']})")
+        summary, rows = run_retrieval(cases, cfg, index, lexical)
+    except rc.OllamaError as exc:
+        print(f"วัดการค้นคืนไม่สำเร็จ: {exc} (ใช้ --lexical เพื่อวัดแบบไม่มี Ollama)")
+        return 2
+    for r in rows:
+        if not r["expect_unsure"] and (not r["rank"] or r["cut"]):
+            print(f"✗ {r['q']}: " + ("ตัวกรองตัดแหล่งที่ถูกทิ้ง" if r["cut"] else "ไม่พบแหล่งที่ถูกใน top_k"))
+    print(f"\nท่อนทั้งหมด {len(index['chunks'])} | ข้อ {summary['cases']} "
+          f"(ตอบได้ {summary['answerable']}, ควรยืนยันไม่ได้ {summary['unsure']}, คำถามต่อ {summary['follow_up']})")
+    print(f"hit@1 {summary['hit@1']:.1%} | hit@5 {summary['hit@5']:.1%} | MRR {summary['mrr']:.3f}")
+    print(f"ตัวกรองตัดแหล่งที่ถูกทิ้ง {summary['cut_by_filter']} ข้อ | แหล่งที่ถูกผ่านถึงโมเดล "
+          f"{summary['usable']}/{summary['answerable']}")
+    print(f"ข้อที่ควรยืนยันไม่ได้แต่ยังมีหลักฐานผ่านตัวกรอง {summary['unsure_with_evidence']}/{summary['unsure']}")
+    return 0
+
+
 def main():
+    if "--retrieval" in sys.argv:
+        sys.exit(main_retrieval())
     if "--rag" in sys.argv:
         sys.exit(run_rag())
     import school_facts

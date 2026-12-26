@@ -23,14 +23,10 @@ def main():
         print("ผิดพลาด:", e)
         sys.exit(1)
 
-    pages = rc.load_pages()
-    k_chunks, k_used, k_skipped = rc.load_knowledge_chunks(cfg)
-    if not pages and not k_chunks:
+    chunks, st, k_used, k_chunks, k_skipped = rc.collect_chunks(cfg)
+    if not st["pages_in"] and not k_chunks:
         print("ยังไม่มีข้อมูลใน data/clean และ knowledge/ -- รัน py crawl.py run + clean หรือเพิ่มไฟล์ใน knowledge/")
         sys.exit(1)
-
-    docs, st = rc.prepare_pages(pages, cfg)
-    chunks = rc.build_chunks(docs, cfg) + k_chunks
     if not chunks:
         print("ไม่มีท่อนข้อความที่ผ่านเกณฑ์ จึงสร้างดัชนีไม่ได้ ตรวจ data/clean_report.txt และ min_page_chars")
         sys.exit(1)

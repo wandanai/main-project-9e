@@ -406,6 +406,14 @@ def load_knowledge_chunks(cfg):
     return chunks, used, skipped
 
 
+def collect_chunks(cfg):
+    """ท่อนทั้งหมดที่ดัชนีควรมีจากข้อมูลปัจจุบัน คืน (ท่อน, สถิติหน้าเว็บ, ไฟล์ความรู้ที่ใช้, ท่อนความรู้, ที่ข้าม)"""
+    pages = load_pages()
+    k_chunks, k_used, k_skipped = load_knowledge_chunks(cfg)
+    docs, stats = prepare_pages(pages, cfg)
+    return build_chunks(docs, cfg) + k_chunks, stats, k_used, k_chunks, k_skipped
+
+
 # ------------------------------------------------------------------ เรียก Ollama
 def _call(cfg, path, body, stream=False):
     try:

@@ -317,12 +317,12 @@ def format_timings(timings, stats):
     return ", ".join(parts)
 
 
-def retrieve_hits(cfg, index, question):
+def retrieve_hits(cfg, index, question, embed=None, pool=80):
     queries = retrieval_queries(cfg, question)
     started = time.perf_counter()
     cache = index.setdefault("_query_vectors", {})
     missing = [q for q in queries if q not in cache]
-    fresh = dict(zip(missing, rc.embed_texts(cfg, missing))) if missing else {}
+    fresh = dict(zip(missing, (embed or rc.embed_texts)(cfg, missing))) if missing else {}
     vectors = [fresh[q] if q in fresh else cache[q] for q in queries if q in fresh or q in cache]
     embed_secs = time.perf_counter() - started
     expected_dim = index["meta"]["dim"]
@@ -339,7 +339,7 @@ def retrieve_hits(cfg, index, question):
             cache.pop(next(iter(cache)))
         cache[query] = vector
     normalized = [rc.normalize(vector) for vector in vectors]
-    for found in rc.search_many(index, normalized, candidate_k, queries, bonus, systems=scope):
+    for found in rc.search_many(index, normalized, candidate_k, queries, bonus, pool=pool, systems=scope):
         for score, chunk in found:
             key = (chunk["url"], chunk["text"])
             merged.setdefault(key, {"chunk": chunk, "scores": []})["scores"].append(score)
@@ -412,6 +412,11 @@ def retrieval_question(question, history):
     if (size < 25 and not relevance.has_topic(question)) or (size < 60 and FOLLOW_UP_CUE.search(question.strip())):
         return f"{history[-1][0]} {question}"[:400]
     return question
+
+
+def evidence_question(question, search_question):
+    """คำถามที่ใช้คัดว่าผลค้นเป็นหลักฐานเรื่องเดียวกันหรือไม่"""
+    return search_question
 
 
 def _reference_json(hits):
@@ -636,7 +641,7 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         return
     timings = {"retrieval": time.perf_counter() - started, **getattr(hits, "timings", {})}
     best = hits[0][0] if hits else 0.0
-    evidence_hits = relevance.relevant_hits(search_question, hits, cfg["min_score"])
+    evidence_hits = relevance.relevant_hits(evidence_question(routed or question, search_question), hits, cfg["min_score"])
     low_evidence = not evidence_hits
     # ไม่มีหลักฐานตรงเรื่อง: ให้ลิงก์ที่ตรวจแล้ว หรือบอกว่ายืนยันไม่ได้ ไม่เรียกโมเดลให้เดา
     # ยกเว้นปัญหาการใช้งาน ที่ยังขอแนวทางตรวจสอบทั่วไปได้
