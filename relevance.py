@@ -7,6 +7,7 @@ import re
 
 # (คำที่บอกหัวข้อในคำถาม, คำที่หลักฐานต้องมี) — คำถามตรงหลายหัวข้อ หลักฐานต้องตรงทุกหัวข้อ
 _COST = r"ค่าเทอม|ค่าเล่าเรียน|ค่าธรรมเนียม|ค่าใช้จ่าย|ค่าลงทะเบียน|ค่าบำรุง"
+_ATTRIBUTE = re.compile(rf"{_COST}|(?<!รับ)สมัคร(?!เรียน)")
 _TOPICS = tuple((re.compile(q, re.IGNORECASE), re.compile(e, re.IGNORECASE)) for q, e in (
     (r"สมัคร(?!งาน|สมาชิก)|เข้าศึกษา|โควตา|admission",
      r"สมัคร|โควตา|เข้าศึกษา|รับนักเรียน|admission"),
@@ -48,8 +49,8 @@ def has_topic(question):
 
 
 def has_subject(question):
-    """มีหัวข้อที่เป็น "เรื่อง" ของตัวเอง; ค่าใช้จ่ายอย่างเดียวไม่นับ เพราะต้องรู้ว่าค่าของอะไร"""
-    return any(asked.search(question) for asked, _ in _TOPICS if asked.pattern != _COST)
+    """มีหัวข้อที่เป็น "เรื่อง" ของตัวเอง; ค่าใช้จ่ายหรือ "สมัคร" ลอย ๆ ไม่นับ เพราะต้องรู้ว่าของเรื่องอะไร"""
+    return has_topic(_ATTRIBUTE.sub(" ", question))
 
 
 def is_relevant(question, chunk):

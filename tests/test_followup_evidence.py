@@ -38,6 +38,12 @@ class FollowUpEvidence(unittest.TestCase):
         self.assertFalse(evidence("หอพักอยู่ที่ไหน", "แล้วค่าใช้จ่ายล่ะ", TUITION))
         self.assertTrue(evidence("หอพักอยู่ที่ไหน", "แล้วค่าใช้จ่ายล่ะ", {**DORM, "text": "ค่าใช้จ่ายหอพัก"}))
 
+    def test_bare_apply_follow_up_keeps_its_subject(self):
+        """"สมัคร" ลอย ๆ คือการกระทำกับเรื่องเดิม: ขั้นตอนสมัครเรียนต้องไม่ถูกใช้ตอบเรื่องสมัครหอพัก"""
+        admission = {"url": "https://school.example/apply", "text": "ขั้นตอนสมัครเรียน"}
+        self.assertFalse(evidence("หอพักอยู่ที่ไหน", "แล้วสมัครยังไง", admission))
+        self.assertTrue(evidence("หอพักอยู่ที่ไหน", "แล้วสมัครเรียนยังไง", admission))
+
 
 if __name__ == "__main__":
     unittest.main()
