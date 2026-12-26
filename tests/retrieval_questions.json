@@ -36,5 +36,18 @@
   {"q": "ฝึกงานต้องฝึกกี่ชั่วโมง", "expect_unsure": true},
   {"q": "เรียนทวิภาคีได้เงินเดือนเท่าไร", "expect_unsure": true},
   {"q": "แล้วหอพักล่ะ", "history": ["สมัครเรียนต้องทำยังไง"], "expect_unsure": true},
-  {"q": "แล้วค่าใช้จ่ายล่ะ", "history": ["หอพักอยู่ที่ไหน"], "expect_unsure": true}
+  {"q": "แล้วค่าใช้จ่ายล่ะ", "history": ["หอพักอยู่ที่ไหน"], "expect_unsure": true},
+  {"q": "แล้วผู้อำนวยการชื่ออะไร", "history": ["สมัครเรียนต้องทำยังไง"], "source_contains": "technicnan.ac.th", "text_contains": "ผู้อำนวยการ:", "expect_unsure": false},
+  {"q": "แล้วช่องทางร้องเรียนล่ะ", "history": ["ห้องสมุดออนไลน์เข้าทางไหน"], "source_contains": "technicnan.ac.th", "text_contains": "appeal.php", "expect_unsure": false},
+  {"q": "แล้วรายงาน SAR ล่ะ", "history": ["กยศ ติดต่อที่ไหน"], "source_contains": "technicnan.ac.th", "text_contains": "SAR 2568", "expect_unsure": false},
+  {"q": "แล้วนโยบาย IT ล่ะ", "history": ["ดูผลการเรียนได้ที่ไหน"], "source_contains": "technicnan.ac.th", "text_contains": "file/IT", "expect_unsure": false},
+  {"q": "แล้วคำร้องใน ศธ.02 มีอะไรบ้าง", "history": ["จอดรถได้ที่ไหน"], "source_contains": "std2018.vec.go.th", "text_contains": "คำร้องขอเปลี่ยนข้อมูลประวัติ", "expect_unsure": false},
+  {"q": "แล้วต้องยืนยันตัวตนด้วยอะไร", "history": ["สมัครเรียนได้กี่วิธี"], "source_contains": "admission.vec.go.th", "text_contains": "ยืนยันตัวบุคคล", "expect_unsure": false},
+  {"q": "เบอร์โทรและที่อยู่ของวิทยาลัย", "source_contains": "technicnan.ac.th", "text_contains": "ที่อยู่:", "expect_unsure": false},
+  {"q": "อาคารหมายเลข 1 คืออาคารอะไร", "source_contains": "technicnan.ac.th", "text_contains": "อาคารอำนวยการ", "expect_unsure": false},
+  {"q": "แล้วมีคู่มือเมนูไหม", "history": ["ทางเข้า RMS คือลิงก์อะไร"], "expect_unsure": true},
+  {"q": "แล้วมีรถรับส่งไหม", "history": ["จอดรถได้ที่ไหน"], "expect_unsure": true},
+  {"q": "แล้วสอบเข้าวันไหน", "history": ["สมัครเรียนได้กี่วิธี"], "expect_unsure": true},
+  {"q": "ค่าบำรุงการศึกษา ปวส. เท่าไร", "expect_unsure": true},
+  {"q": "ห้องสมุดเปิดกี่โมง", "expect_unsure": true}
 ]
