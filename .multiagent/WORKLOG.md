@@ -10,3 +10,10 @@
 - ทำซ้ำปัญหาหลักฐานของคำถามต่อเนื่อง; วางงาน T1–T4 ใน `TASKS.md`
 - ย้ายไฟล์สถานะเข้า `.multiagent/`; ปรับคิวเป็น 1→2→3→1
 - ไม่แก้โค้ดโปรแกรม
+
+## 2026-12-26 — Agent 2
+- T2: `python eval.py --retrieval` + `tests/retrieval_questions.json` (38 ข้อ); `rag_common.collect_chunks` ใช้ร่วมกับ `index.py`
+- T1: คัดหลักฐานคำถามต่อด้วยหัวข้อปัจจุบัน; "ค่า..." และ "สมัคร" ลอย ๆ ยังอิงเรื่องเดิม
+- T3: ลายนิ้วมือท่อนใน `meta.json` และคำเตือนดัชนีล้าสมัยใน `ask.py`
+- T4: `.github/workflows/ci.yml` (ผ่านบน PR #9)
+- ผลก่อน/หลัง: `docs/RETRIEVAL_BASELINE.md`
