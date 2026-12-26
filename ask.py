@@ -415,8 +415,11 @@ def retrieval_question(question, history):
 
 
 def evidence_question(question, search_question):
-    """คำถามที่ใช้คัดว่าผลค้นเป็นหลักฐานเรื่องเดียวกันหรือไม่"""
-    return search_question
+    """คำถามที่ใช้คัดว่าผลค้นเป็นหลักฐานเรื่องเดียวกันหรือไม่
+
+    ถ้าคำถามปัจจุบันบอกเรื่องเองแล้ว ไม่บังคับให้หลักฐานตรงหัวข้อของคำถามก่อนหน้าที่พ่วงไปค้นด้วย
+    """
+    return question if relevance.has_subject(question) else search_question
 
 
 def _reference_json(hits):
