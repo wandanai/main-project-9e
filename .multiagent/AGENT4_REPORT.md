@@ -41,3 +41,33 @@ branch: `v0/agent4-gap-register`
 - RAG กับ Ollama จริง, crawl เว็บจริง, Windows cp874
 - ข้อมูลที่คนแจ้ง (ไม่มี URL) ยังไม่ผ่านเจ้าหน้าที่
 - `knowledge/std02_student_navigation.md` ไม่มีวันที่ตรวจ — รอเจ้าของ/เจ้าหน้าที่
+
+---
+
+# รอบ 3 (2026-12-27) — ฐาน `main` ที่ `2505032` (v4 ปิดรอบ 2)
+
+## สถานะ ticket รอบก่อน
+
+A4-T1..T4 ถูก Agent 1 แปลงเป็น T5–T8 และปิดใน v4 แล้ว (`docs/RETRIEVAL_BASELINE.md`: ชุด 51 ข้อ hit@5 91.2% · MRR 0.708 · ข้อรั่ว 5/17) — ตรวจซ้ำแล้ว: `ฝึกงานที่ไหนได้บ้าง` ตอบว่ายังยืนยันไม่ได้, `ยื่นคำร้องฝึกงานยังไง` ยังได้เมนู ศธ.02, `ตารางเรียน` ผ่านทางคำตอบตรงพร้อมลิงก์
+
+## Quality gate (รันใน sandbox 2026-12-27 บน v4)
+
+| คำสั่ง | ผล |
+|--|--|
+| `python -m unittest discover -s tests` | 226 ผ่าน |
+| `python eval.py` | 44/44 (100%) |
+| `python build_knowledge.py --check` | ตรงกัน |
+| `python eval.py --retrieval` | 51 ข้อ · hit@1 55.9% · hit@5 91.2% · MRR 0.708 · แหล่งที่ถูกถึงโมเดล 30/34 · ข้อรั่ว 5/17 |
+
+## ตรวจความสดของข้อมูลรอบนี้ (2026-12-27)
+
+- `CHECKED_ON` 2026-12-18 (9 วัน) · ครบกำหนดทบทวน 2027-03-18 · `OWNER` ยังว่าง
+- Spot check: `IS_director.php` → นายพูลศักดิ์ ศรีวรมย์ ตรงกับ `DIRECTOR` · ลิงก์ `ST_table.php?type_stu=1`, `rms.technicnan.ac.th/?p=login`, `nan.vlcloud.net`, `HR_detail.php?id_subdep=50` = 200 · `file/IT/` = 403 กับ curl (ต้องเช็กในเบราว์เซอร์)
+- **พบข้อขัดแย้ง (A4-T5)**: `CONTACT["facebook"]` = `facebook.com/NANNTC01` ไม่พบในหน้าเว็บที่ตรวจ (หน้าแรก, IS_director, หน้าแผนก, ข่าว) — เว็บเผยแพร่ `facebook.com/NanTechnicalCollege` (หน้าแรก) และ `facebook.com/วิทยาลัยเทคนิคน่าน-484862971526750` (ท้ายหน้า IS_director) ยังไม่แก้เพราะต้องให้วิทยาลัยยืนยัน และการแก้กระทบ `school_facts.py` + `knowledge/school_site_directory.md` + `tests/eval_questions.json` + คำถามเรื่อง `CHECKED_ON`
+
+## ข้อเสนอรอบ 3 (เนื้อหา)
+
+1. G5: ยืนยัน Facebook หลักกับวิทยาลัย/เจ้าของ → ถ้าตรงกับหน้า `วิทยาลัยเทคนิคน่าน-484862971526750` ให้แก้ `school_facts.py` แล้วรัน `build_knowledge.py`, แก้ `tests/eval_questions.json` และระบุวันที่ตรวจ
+2. G6: ตรวจ `file/IT/` ในเบราว์เซอร์ว่าลิงก์นโยบาย IT ยังใช้ได้
+3. G7: ข้อรั่ว 5/17 ส่วนใหญ่เป็นช่องว่างข้อมูล (เมนูภายใน RMS, คู่มือเมนู RMS, ช่วงวันรับสมัคร, วันสอบเข้า, เวลาเปิดห้องสมุด) → ใส่ในฟอร์มขอข้อมูลของ `docs/GAP_REGISTER.md` หมวด 2/4/15
+4. G8: ยังต้องวัดกับ Ollama จริงบนเครื่องเจ้าของ

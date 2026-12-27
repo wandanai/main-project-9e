@@ -48,6 +48,12 @@
 - รันซ้ำผลรอบ 2 บน 2505032 ตรงกัน; ยืนยันว่า sandbox เข้า registry ของ Ollama ไม่ได้
 - ทำซ้ำปัญหาคำถามต่อเสียบริบท; วางงาน T9–T10
 
+## 2026-12-27 — Agent 4 (v0) หลัง v4
+- rebase `v0/agent4-gap-register` บน `main` `2505032`; อัปเดต `docs/GAP_REGISTER.md` เป็น v4 (ticket A4-T1..T4 ปิดใน T5–T8)
+- baseline v4: unittest 226 · eval 44/44 · knowledge ตรงกัน · retrieval 51 ข้อ hit@1 55.9% hit@5 91.2% MRR 0.708 · ข้อรั่ว 5/17
+- spot check 2026-12-27: ผู้อำนวยการและลิงก์หลักตรง; `file/IT/` 403 กับ curl; **Facebook `NANNTC01` ไม่พบในเว็บ — เว็บเผยแพร่ `วิทยาลัยเทคนิคน่าน-484862971526750` / `NanTechnicalCollege`** → A4-T5 รอเจ้าของยืนยัน
+- อัปเดต `.multiagent/AGENT4_REPORT.md` (รอบ 3)
+
 ## 2026-12-27 — Agent 2 (รอบ 3)
 - T9: `report.py` ตรวจ Ollama/โมเดล/ดัชนี วัดการค้นคืนและ RAG เขียน `data/eval_report.md`; แยก `run_rag_case` ใน `eval.py`; ลองครบเส้นทางกับ Ollama จำลอง
 - แก้ `eval.py`: ข้อความปฏิเสธมาตรฐานของบอตไม่ถูกนับเป็น "ยืนยันไม่ได้"
@@ -56,6 +62,11 @@
 ## 2026-12-27 — Agent 3 (รอบ 3)
 - ตรวจ T9–T10, รัน quality gate และทดลอง `report.py` กับ Ollama จำลอง
 - ปิดรอบ 3 เป็น `v5`
+
+## 2026-12-27 — Agent 4 (v0) หลัง v5
+- rebase `v0/agent4-gap-register` บน `main` `eeb302b`; baseline v5: unittest 235 · eval 44/44 · knowledge ตรงกัน · retrieval 51 ข้อ hit@5 91.2% MRR 0.708 · รั่ว 5/17
+- ทดลอง crawl เว็บจริงแบบจำกัดใน sandbox (45 หน้า, 4 โดเมน, `crawl.py clean` อ่านไม่ได้ 0 หน้า): เมนูหน่วยงาน 25 รายการ · แผนก 18 แผนก ตรงกับ `school_facts.py` ทั้งหมด; footer มีเฉพาะ `facebook.com/วิทยาลัยเทคนิคน่าน-484862971526750` + เพจศูนย์ข้อมูลฯ → ยืนยัน A4-T5
+- อัปเดต `docs/GAP_REGISTER.md` และ `.multiagent/AGENT4_REPORT.md` (รอบ 4)
 
 ## 2026-12-27 — Claude (รอบ 4)
 - หลักฐานของคำถามจำนวนคน/วัน; แก้การให้คะแนน `eval.py --rag`; `tests/test_cycle4.py`
