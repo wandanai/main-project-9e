@@ -52,12 +52,22 @@ python build_knowledge.py --check
 python measure.py                # วัดเวลาและเส้นทาง
 ```
 
+## วัดกับโมเดลจริง
+หลังทำขั้นตอนใน "เริ่มใช้งาน" แล้วและเปิด Ollama อยู่ รันคำสั่งเดียว (ไม่ต้องมี `config.json` ถ้าไม่ได้ crawl)
+
+```
+py report.py          # Linux/macOS ใช้ python report.py
+```
+
+ตรวจ Ollama โมเดล และดัชนี แล้ววัดการค้นคืนกับ RAG ถ้าขาดอะไรจะบอกคำสั่งที่ต้องรัน ผลอยู่ใน `data/eval_report.md` (commit, ชื่อโมเดล, ตัวเลขสรุป, ข้อที่ล้ม, เวลาตอบ) ไม่รวม log คำถาม ให้เปิดตรวจก่อนส่งต่อ ถ้ายังไม่ได้ crawl ตัวเลขจะมาจาก `knowledge/` อย่างเดียว
+
 ## โครงสร้าง
 | ไฟล์ | หน้าที่ |
 |--|--|
 | `ask.py` | โปรแกรมถามตอบ |
 | `assist.py`, `guard.py` | แยกเจตนาคำถาม และคำตอบด้านความปลอดภัย |
 | `school_facts.py` | ข้อเท็จจริงของวิทยาลัย (แก้ที่นี่ แล้วรัน `build_knowledge.py`) |
+| `eval.py`, `report.py`, `measure.py` | วัดผล |
 | `crawl.py`, `index.py` | ดึงข้อมูลเว็บและสร้างดัชนี |
 | `rag_common.py`, `relevance.py` | การค้นและคัดหลักฐาน |
 | `rag_config.json` | ตั้งค่าโมเดลและการค้น |

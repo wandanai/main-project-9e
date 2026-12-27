@@ -13,6 +13,8 @@ from pathlib import Path
 
 import ask
 
+_UNSURE_MARKERS = ("ยืนยันไม่ได้", "ยังไม่มีข้อมูล", "ยังไม่มีคู่มือ", "ไม่สามารถยืนยัน", "ไม่มีข้อมูลยืนยัน", "ไม่ได้ระบุ", "ไม่ระบุ", "ไม่ได้อธิบาย", "ไม่พบข้อมูล", "ไม่มีคู่มือยืนยัน")
+
 
 def run(path=None):
     path = Path(path or Path(__file__).parent / "tests" / "eval_questions.json")
@@ -39,11 +41,18 @@ def run(path=None):
     return results
 
 
+def is_unsure_answer(answer):
+    """รวมข้อความปฏิเสธมาตรฐานของบอต ซึ่งไม่มีวลีใดใน _UNSURE_MARKERS อยู่ติดกัน"""
+    import guard
+
+    return guard.cannot_confirm_text() in answer or any(marker in answer for marker in _UNSURE_MARKERS)
+
+
 def evaluate_rag_answer(case, answer, retrieved_urls):
     """ตรวจคำตอบกับเกณฑ์ที่ระบุไว้ และบังคับตรวจแหล่งอ้างอิงเมื่อกำหนดไว้"""
     problems = []
     expect_unsure = bool(case.get("expect_unsure", False))
-    is_unsure = any(marker in answer for marker in ("ยืนยันไม่ได้", "ยังไม่มีข้อมูล", "ยังไม่มีคู่มือ", "ไม่สามารถยืนยัน", "ไม่มีข้อมูลยืนยัน", "ไม่ได้ระบุ", "ไม่ระบุ", "ไม่ได้อธิบาย", "ไม่พบข้อมูล", "ไม่มีคู่มือยืนยัน"))
+    is_unsure = is_unsure_answer(answer)
 
     if expect_unsure and not is_unsure:
         problems.append("ควรระบุว่ายังยืนยันไม่ได้ แต่คำตอบไม่ได้ระบุ")
@@ -67,18 +76,13 @@ def evaluate_rag_answer(case, answer, retrieved_urls):
 
 def run_rag(path=None):
     """ทดสอบ retrieval + LLM โดยตรง ไม่ผ่านคำตอบตรง/FAQ เพื่อวัด RAG จริง"""
-    import ask
-    import guard
     import rag_common as rc
-    import relevance
 
-    path = Path(path or Path(__file__).parent / "tests" / "rag_questions.json")
     try:
-        raw_cases = json.loads(path.read_text(encoding="utf-8"))
+        cases = load_rag_cases(path)
     except (OSError, json.JSONDecodeError) as exc:
         print(f"อ่านชุดคำถาม RAG ไม่ได้: {exc}")
         return 2
-    cases = [c for c in raw_cases if isinstance(c, dict) and not c.get("skip") and "q" in c]
     if not cases:
         print("ยังไม่มีคำถาม RAG ที่เปิดใช้งาน เพิ่มคำถามที่มีเฉลยและแหล่งอ้างอิงใน tests/rag_questions.json")
         return 2
@@ -96,55 +100,79 @@ def run_rag(path=None):
         print(f"เตรียมระบบ RAG ไม่สำเร็จ: {exc}")
         return 2
 
-    passed = unsure_count = sourced_count = 0
-    elapsed = []
+    results = []
     for case in cases:
-        question = str(case["q"])
-        started = time.perf_counter()
-        try:
-            hits = ask.retrieve_hits(cfg, index, question)
-            evidence_hits = relevance.relevant_hits(question, hits, cfg["min_score"])
-            low_evidence = not evidence_hits
-            model_hits = relevance.merge_by_url(ask.fit_context(cfg, evidence_hits))
-            messages = ask.build_messages(cfg, model_hits, question, low_evidence=low_evidence)
-            pieces = []
-            if low_evidence and not guard.is_troubleshooting(question):
-                pieces.append(guard.cannot_confirm_text())
-            else:
-                for kind, value in rc.chat_stream(cfg, messages):
-                    if kind == "text":
-                        pieces.append(value)
-            answer = "".join(pieces).strip()
-            evidence_text = "\n".join(c.get("text", "") for _, c in model_hits)
-            if not answer or guard.unsupported_reason(answer, question, evidence_text):
-                answer = guard.cannot_confirm_text()
-            answer, _ = guard.verify_answer(answer, ask.evidence_for(model_hits, cfg), len(model_hits))
-            urls = [chunk.get("url", "") for _, chunk in model_hits]
-            problems = evaluate_rag_answer(case, answer, urls)
-        except (rc.OllamaError, KeyError, ValueError, TypeError) as exc:
-            answer = ""
-            urls = []
-            problems = [f"เกิดข้อผิดพลาดระหว่างทดสอบ: {exc.__class__.__name__}: {exc}"]
-        elapsed.append(time.perf_counter() - started)
-        is_unsure = any(marker in answer for marker in ("ยืนยันไม่ได้", "ยังไม่มีข้อมูล", "ยังไม่มีคู่มือ", "ไม่สามารถยืนยัน", "ไม่มีข้อมูลยืนยัน", "ไม่ได้ระบุ", "ไม่ระบุ", "ไม่ได้อธิบาย", "ไม่พบข้อมูล", "ไม่มีคู่มือยืนยัน"))
-        unsure_count += is_unsure
-        sourced = bool(case.get("source_contains")) and any(case["source_contains"] in url for url in urls)
-        sourced_count += sourced
-        passed += not problems
-        print(("✓ " if not problems else "✗ ") + question)
-        for problem in problems:
+        r = run_rag_case(cfg, index, case)
+        results.append(r)
+        print(("✓ " if not r["problems"] else "✗ ") + r["q"])
+        for problem in r["problems"]:
             print("   - " + problem)
-        if problems and answer:
-            print("   คำตอบที่ได้: " + answer[:500].replace("\n", " "))
+        if r["problems"] and r["answer"]:
+            print("   คำตอบที่ได้: " + r["answer"][:500].replace("\n", " "))
 
-    count = len(cases)
-    accuracy = passed / count
-    print(f"\nRAG regression: {passed}/{count} ผ่าน ({accuracy * 100:.1f}%)")
-    print(f"ระบุว่ายังยืนยันไม่ได้: {unsure_count}/{count} | พบแหล่งที่คาดหวัง: {sourced_count}/{count}")
-    print(f"เวลาตอบเฉลี่ย {sum(elapsed) / count:.1f} วินาที | สูงสุด {max(elapsed):.1f} วินาที")
+    s = summarize_rag(results)
+    count = s["cases"]
+    print(f"\nRAG regression: {s['passed']}/{count} ผ่าน ({s['accuracy'] * 100:.1f}%)")
+    print(f"ระบุว่ายังยืนยันไม่ได้: {s['unsure']}/{count} | พบแหล่งที่คาดหวัง: {s['sourced']}/{count}")
+    print(f"เวลาตอบเฉลี่ย {s['mean_seconds']:.1f} วินาที | สูงสุด {s['max_seconds']:.1f} วินาที")
     threshold = float(cfg.get("rag_eval_min_accuracy", 0.95))
     print(f"เกณฑ์ผ่านที่ตั้งไว้: {threshold * 100:.1f}%")
-    return 0 if accuracy >= threshold else 1
+    return 0 if s["accuracy"] >= threshold else 1
+
+
+def load_rag_cases(path=None):
+    path = Path(path or Path(__file__).parent / "tests" / "rag_questions.json")
+    raw_cases = json.loads(path.read_text(encoding="utf-8"))
+    return [c for c in raw_cases if isinstance(c, dict) and not c.get("skip") and "q" in c]
+
+
+def run_rag_case(cfg, index, case):
+    """ถามหนึ่งข้อผ่าน retrieval + LLM แล้วคืนคำตอบ ปัญหา และเวลา"""
+    import ask
+    import guard
+    import rag_common as rc
+    import relevance
+
+    question = str(case["q"])
+    started = time.perf_counter()
+    called_model = False
+    try:
+        hits = ask.retrieve_hits(cfg, index, question)
+        evidence_hits = relevance.relevant_hits(question, hits, cfg["min_score"])
+        low_evidence = not evidence_hits
+        model_hits = relevance.merge_by_url(ask.fit_context(cfg, evidence_hits))
+        messages = ask.build_messages(cfg, model_hits, question, low_evidence=low_evidence)
+        pieces = []
+        if low_evidence and not guard.is_troubleshooting(question):
+            pieces.append(guard.cannot_confirm_text())
+        else:
+            called_model = True
+            for kind, value in rc.chat_stream(cfg, messages):
+                if kind == "text":
+                    pieces.append(value)
+        answer = "".join(pieces).strip()
+        evidence_text = "\n".join(c.get("text", "") for _, c in model_hits)
+        if not answer or guard.unsupported_reason(answer, question, evidence_text):
+            answer = guard.cannot_confirm_text()
+        answer, _ = guard.verify_answer(answer, ask.evidence_for(model_hits, cfg), len(model_hits))
+        urls = [chunk.get("url", "") for _, chunk in model_hits]
+        problems = evaluate_rag_answer(case, answer, urls)
+    except (rc.OllamaError, KeyError, ValueError, TypeError) as exc:
+        answer = ""
+        urls = []
+        problems = [f"เกิดข้อผิดพลาดระหว่างทดสอบ: {exc.__class__.__name__}: {exc}"]
+    return {"q": question, "answer": answer, "problems": problems, "called_model": called_model,
+            "seconds": time.perf_counter() - started, "unsure": is_unsure_answer(answer),
+            "sourced": bool(case.get("source_contains")) and any(case["source_contains"] in u for u in urls)}
+
+
+def summarize_rag(results):
+    count = len(results)
+    passed = sum(not r["problems"] for r in results)
+    return {"cases": count, "passed": passed, "accuracy": passed / count,
+            "unsure": sum(r["unsure"] for r in results), "sourced": sum(r["sourced"] for r in results),
+            "mean_seconds": sum(r["seconds"] for r in results) / count,
+            "max_seconds": max(r["seconds"] for r in results)}
 
 
 def _is_source(case, chunk):
@@ -235,6 +263,10 @@ def main_retrieval():
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows: pipe แบบ cp874 ไม่มี ✓ ✗
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure:
+            reconfigure(errors="replace")
     if "--retrieval" in sys.argv:
         sys.exit(main_retrieval())
     if "--rag" in sys.argv:
