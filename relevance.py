@@ -77,14 +77,28 @@ _AMOUNTS = tuple((re.compile(asked), re.compile(need)) for asked, need in (
     (rf"กี่\s*บาท|เงินเดือน|เบี้ยเลี้ยง|ราคา|(?:{_COST}|ค่าสมัคร|ค่าชุด).{{0,20}}(?<!วันที่)(?<!วันที่ )เท่าไ",
      r"\d[\d,]*\s*(?:บาท|\.-)|ฟรี|ไม่มีค่า|ไม่เสียค่า"),
     (r"กี่\s*ชั่วโมง|กี่\s*ชม", r"\d\s*(?:ชั่วโมง|ชม)"),
+    (r"กี่\s*คน", r"\d\s*(?:คน|ราย|ท่าน|ที่นั่ง|อัตรา)|\(คน\)[^\n]*\d"),
+    (r"กี่\s*วัน(?!ไหน)", r"\d\s*(?:วัน(?!ที่)|สัปดาห์|เดือน)|วันจันทร์\s*(?:ถึง|-|–)"),
 ))
+# คำถามปัจจุบันถามตัวเลขอยู่หรือไม่ (คำถามต่อแบบ "แล้วอยู่ที่ไหน" ต้องไม่รับเงื่อนไขตัวเลขจากคำถามก่อน)
+_ASKS_QUANTITY = re.compile(r"กี่|เท่าไ|ราคา|เงินเดือน|เบี้ยเลี้ยง")
+
+
+def _missing_amount(question, current, numbers):
+    """ถามตัวเลขแต่หลักฐานไม่มีตัวเลขหน่วยนั้น; ถ้าคำถามปัจจุบันบอกหน่วยเองให้ยึดคำถามปัจจุบัน"""
+    if not _ASKS_QUANTITY.search(current):
+        return False
+    source = current if any(asked.search(current) for asked, _ in _AMOUNTS) else question
+    return any(asked.search(source) and not need.search(numbers) for asked, need in _AMOUNTS)
+
+
 _THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
 
 
-def is_relevant(question, chunk):
+def is_relevant(question, chunk, current=None):
     evidence = f"{chunk.get('label', '')}\n{chunk.get('text', '')}\n{chunk.get('url', '')}".lower()
     numbers = evidence.translate(_THAI_DIGITS)
-    if any(asked.search(question) and not need.search(numbers) for asked, need in _AMOUNTS):
+    if _missing_amount(question, question if current is None else current, numbers):
         return False
     topics = [need for asked, need in _TOPICS if asked.search(question)]
     if topics:
@@ -97,8 +111,8 @@ def is_relevant(question, chunk):
     return sum(g in compact for g in grams) / len(grams) >= _MIN_COVERAGE
 
 
-def relevant_hits(question, hits, min_score):
-    return [(s, c) for s, c in hits if s >= min_score and is_relevant(question, c)]
+def relevant_hits(question, hits, min_score, current=None):
+    return [(s, c) for s, c in hits if s >= min_score and is_relevant(question, c, current)]
 
 
 def merge_by_url(hits):

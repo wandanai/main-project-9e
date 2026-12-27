@@ -61,6 +61,11 @@ def evaluate_rag_answer(case, answer, retrieved_urls):
 
     must_all = case.get("must_all", [])
     must_any = case.get("must_any", [])
+    # ข้อที่ควรยืนยันไม่ได้: ข้อความปฏิเสธมาตรฐานไม่ต้องมีวลีเฉพาะ (ยังตรวจแหล่งอ้างอิงและคำต้องห้าม)
+    if expect_unsure:
+        import guard
+        if answer.strip() == guard.cannot_confirm_text():
+            must_all, must_any = [], []
     if not must_all and not must_any and not expect_unsure:
         problems.append("ชุดทดสอบไม่มีเกณฑ์คำตอบ (must_all/must_any/expect_unsure)")
     problems.extend(f"ขาดคำ/วลีที่ต้องมี: {item}" for item in must_all if item not in answer)
@@ -151,12 +156,15 @@ def run_rag_case(cfg, index, case):
                 if kind == "text":
                     pieces.append(value)
         answer = "".join(pieces).strip()
+        empty_model = called_model and not answer
         evidence_text = "\n".join(c.get("text", "") for _, c in model_hits)
         if not answer or guard.unsupported_reason(answer, question, evidence_text):
             answer = guard.cannot_confirm_text()
         answer, _ = guard.verify_answer(answer, ask.evidence_for(model_hits, cfg), len(model_hits))
         urls = [chunk.get("url", "") for _, chunk in model_hits]
         problems = evaluate_rag_answer(case, answer, urls)
+        if empty_model:  # ข้อความปฏิเสธที่ใส่แทนต้องไม่กลบว่าโมเดลไม่ตอบ
+            problems.append("โมเดลตอบว่างเปล่า")
     except (rc.OllamaError, KeyError, ValueError, TypeError) as exc:
         answer = ""
         urls = []
@@ -206,7 +214,7 @@ def run_retrieval(cases, cfg, index, lexical):
             hits = ask.retrieve_hits(cfg, index, search_question)
         # โหมดคำตรงกันไม่มีคะแนน semantic จึงใช้ min_score ไม่ได้
         kept = relevance.relevant_hits(ask.evidence_question(routed, search_question), hits,
-                                       0.0 if lexical else cfg["min_score"])
+                                       0.0 if lexical else cfg["min_score"], current=routed)
         row = {"q": question, "expect_unsure": bool(case.get("expect_unsure")),
                "follow_up": bool(history), "evidence": len(kept), "rank": 0, "cut": False}
         if not row["expect_unsure"]:

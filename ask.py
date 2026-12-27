@@ -657,7 +657,8 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         return
     timings = {"retrieval": time.perf_counter() - started, **getattr(hits, "timings", {})}
     best = hits[0][0] if hits else 0.0
-    evidence_hits = relevance.relevant_hits(evidence_question(routed or question, search_question), hits, cfg["min_score"])
+    evidence_hits = relevance.relevant_hits(evidence_question(routed or question, search_question), hits,
+                                            cfg["min_score"], current=routed or question)
     low_evidence = not evidence_hits
     # ไม่มีหลักฐานตรงเรื่อง: ให้ลิงก์ที่ตรวจแล้ว หรือบอกว่ายืนยันไม่ได้ ไม่เรียกโมเดลให้เดา
     # ยกเว้นปัญหาการใช้งาน ที่ยังขอแนวทางตรวจสอบทั่วไปได้

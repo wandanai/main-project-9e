@@ -1,10 +1,10 @@
 # STATE
 
-- อัปเดต: 2026-12-27 โดย Agent 3 (QA/Release)
-- รอบที่ 3 ปิดแล้ว ออกเป็น `v5` (`main` = `v5` ยกเว้น README ของ `v5` ที่เป็น changelog)
+- อัปเดต: 2026-12-27 โดย Claude (รอบ 4 ทำครบในเซสชันเดียวตามคำสั่งเจ้าของ)
+- รอบที่ 4 ปิดแล้ว ออกเป็น `v6` (`main` = `v6` ยกเว้น README ของ `v6` ที่เป็น changelog)
 - Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 1** — แนะนำให้เริ่มรอบ 4 หลังเจ้าของส่งรายงานจาก `report.py`
-- Quality gate: unittest 235 · eval 44/44 · knowledge ตรงกัน
+- คิวถัดไป: **Agent 1** — เริ่มรอบ 5 หลังเจ้าของส่งรายงานจาก `report.py`
+- Quality gate: unittest 246 · eval 44/44 · knowledge ตรงกัน
 - ยังไม่เคยวัด: RAG กับ Ollama จริง, crawl เว็บจริง, Windows
 
 ## การตัดสินใจ
