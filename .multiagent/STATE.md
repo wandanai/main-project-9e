@@ -1,10 +1,9 @@
 # STATE
 
-- อัปเดต: 2026-12-27 โดย Agent 2 (รอบ 3: T9–T10 เสร็จ รอตรวจ)
-- รอบที่ 2 ปิดแล้ว ออกเป็น `v4` (`main` = `v4` ยกเว้น README ของ `v4` ที่เป็น changelog)
-- Cycle branch: `claude/agent1-plan-cycle3`
-- Branch งาน: `claude/agent2-core-cycle3`
-- คิวถัดไป: **Agent 3**
+- อัปเดต: 2026-12-27 โดย Agent 3 (QA/Release)
+- รอบที่ 3 ปิดแล้ว ออกเป็น `v5` (`main` = `v5` ยกเว้น README ของ `v5` ที่เป็น changelog)
+- Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
+- คิวถัดไป: **Agent 1** — แนะนำให้เริ่มรอบ 4 หลังเจ้าของส่งรายงานจาก `report.py`
 - Quality gate: unittest 235 · eval 44/44 · knowledge ตรงกัน
 - ยังไม่เคยวัด: RAG กับ Ollama จริง, crawl เว็บจริง, Windows
 
@@ -17,5 +16,6 @@
 2. เบอร์มือถือใดบนเว็บวิทยาลัยที่ควรเก็บ ไม่ปกปิด
 3. ผู้รับผิดชอบข้อมูล (`OWNER` ใน `school_facts.py`)
 4. ลบ branch ทดสอบ `claude/push-*`, `v0/test-push`
-5. รัน `py index.py` แล้ว `py report.py` บนเครื่องที่มี Ollama แล้วส่ง `data/eval_report.md` (หลังรวม T9 เข้า `main`)
+5. รัน `py index.py` แล้ว `py report.py` บนเครื่องที่มี Ollama แล้วส่ง `data/eval_report.md`
 6. ส่งตัวอย่างคำถามจริงที่บอตปฏิเสธทั้งที่ควรตอบได้ (ลบข้อมูลส่วนบุคคลก่อน)
+7. ยืนยัน Facebook ทางการของวิทยาลัย (PR #11 ticket A4-T5: ค่าใน `school_facts.py` ไม่พบบนหน้าเว็บที่ตรวจ)
