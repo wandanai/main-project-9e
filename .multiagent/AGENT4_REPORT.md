@@ -71,3 +71,36 @@ A4-T1..T4 ถูก Agent 1 แปลงเป็น T5–T8 และปิด�
 2. G6: ตรวจ `file/IT/` ในเบราว์เซอร์ว่าลิงก์นโยบาย IT ยังใช้ได้
 3. G7: ข้อรั่ว 5/17 ส่วนใหญ่เป็นช่องว่างข้อมูล (เมนูภายใน RMS, คู่มือเมนู RMS, ช่วงวันรับสมัคร, วันสอบเข้า, เวลาเปิดห้องสมุด) → ใส่ในฟอร์มขอข้อมูลของ `docs/GAP_REGISTER.md` หมวด 2/4/15
 4. G8: ยังต้องวัดกับ Ollama จริงบนเครื่องเจ้าของ
+
+---
+
+# รอบ 4 (2026-12-27) — ฐาน `main` ที่ `eeb302b` (v5 ปิดรอบ 3)
+
+## Quality gate (sandbox, 2026-12-27 บน v5)
+
+| คำสั่ง | ผล |
+|--|--|
+| `python -m unittest discover -s tests` | 235 ผ่าน |
+| `python eval.py` | 44/44 (100%) |
+| `python build_knowledge.py --check` | ตรงกัน |
+| `python eval.py --retrieval` | 51 ข้อ · hit@1 55.9% · hit@5 91.2% · MRR 0.708 · แหล่งที่ถูกถึงโมเดล 30/34 · ข้อรั่ว 5/17 (ไม่เปลี่ยนจาก v4) |
+
+## ทดลอง crawl เว็บจริงแบบจำกัด (sandbox, 2026-12-27)
+
+- ใช้ config ชั่วคราวใน `/tmp` (ไม่ commit): `config.example.json` + `config.sources.json`, `max_pages` 45, `delay_seconds` 0.5, `max_pdfs` 0, `user_agent` ติดต่อผ่านอีเมลเว็บมาสเตอร์ที่เว็บเผยแพร่
+- `python crawl.py run --config /tmp/a4/crawl.json` → เก็บ 45 หน้า ข้าม 574 ไฟล์ที่จดไว้ 169 คำขอ 47/80 (4 โดเมน)
+- `python crawl.py clean --config /tmp/a4/crawl.json` → 47 ไฟล์, อักขระอ่านไม่ได้ 0 หน้า, ปกปิดข้อมูลส่วนตัว 0 รายการ (ค่าใน `data/` เป็นของ gitignored)
+- เทียบกับ `school_facts.py`: ฝ่าย 4 · งาน 25 รายการ · แผนกวิชา 18 แผนก ตรงกันทุกชื่อ; ที่อยู่/โทร/โทรสาร/อีเมล/เว็บมาสเตอร์ ตรง
+- footer หน้าเว็บ (ทั้ง crawl และ curl หน้า IS_director): `facebook.com/วิทยาลัยเทคนิคน่าน-484862971526750` + เพจศูนย์ข้อมูลและสารสนเทศ → **ยืนยัน A4-T5** (ไม่มี `NANNTC01` ที่ใดใน 47 หน้า)
+
+## สถานะ ticket
+
+- A4-T1..T4: ปิดใน v4 (T5–T8)
+- A4-T5: ยังรอเจ้าของยืนยัน Facebook (อยู่ใน `STATE.md` ข้อ 7 แล้ว) — หลักฐานแน่นขึ้นจาก crawl
+
+## ข้อเสนอรอบ 4 (เนื้อหา)
+
+1. G5 (ต่อ): เจ้าของยืนยัน Facebook → แก้ `school_facts.py` + `build_knowledge.py` + `tests/eval_questions.json` (ข้อ "มี facebook ไหม") + ตัดสินเรื่อง `CHECKED_ON`
+2. G6: เปิด `file/IT/` ในเบราว์เซอร์ (curl ได้ 403)
+3. G7: ข้อรั่ว 5/17 ส่วนใหญ่เป็นช่องว่างข้อมูล — ใช้แบบฟอร์มใน `docs/GAP_REGISTER.md` หมวด 2/4/7/15 ส่งงานวัดผล/ทะเบียน/ศูนย์ดิจิทัล/วิทยบริการ
+4. G8: เจ้าของรัน `py index.py` แล้ว `py report.py` (v5 T9) ส่ง `data/eval_report.md`; ถ้าต้องการ crawl เต็มให้คัดลอก config และรัน `py crawl.py run`, `py crawl.py clean`
