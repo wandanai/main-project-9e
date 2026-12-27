@@ -28,7 +28,8 @@
   "q": "มี facebook ไหม",
   "kind": "facts-contact",
   "must": [
-   "facebook.com/NANNTC01"
+   "facebook.com/NANNTC01",
+   "facebook.com/NanTechnicalCollege"
   ],
   "must_not": []
  },

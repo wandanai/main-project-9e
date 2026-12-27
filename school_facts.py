@@ -38,7 +38,8 @@ CONTACT = {
     "webmaster_email": "admin@technicnan.ac.th",
     "webmaster_phone": "0-5471-9552 ต่อ 150",
     "web": "www.technicnan.ac.th",
-    "facebook": "https://www.facebook.com/NANNTC01",
+    # สองเพจ: ผู้ดูแลโครงการแจ้ง 2026-12-27
+    "facebook": "https://www.facebook.com/NANNTC01 และ https://www.facebook.com/NanTechnicalCollege (ผู้ดูแลโครงการแจ้ง 2026-12-27)",
     "map_page": BASE + "IS_his4.php",
 }
 

@@ -18,4 +18,4 @@
 4. ลบ branch ทดสอบ `claude/push-*`, `v0/test-push`
 5. รัน `py index.py` แล้ว `py report.py` บนเครื่องที่มี Ollama แล้วส่ง `data/eval_report.md`
 6. ส่งตัวอย่างคำถามจริงที่บอตปฏิเสธทั้งที่ควรตอบได้ (ลบข้อมูลส่วนบุคคลก่อน)
-7. ยืนยัน Facebook ทางการของวิทยาลัย (PR #11 ticket A4-T5: ค่าใน `school_facts.py` ไม่พบบนหน้าเว็บที่ตรวจ)
+7. เพจ Facebook: ยืนยันแล้ว 2026-12-27 ใช้ `NANNTC01` และ `NanTechnicalCollege` (ปิด A4-T5)

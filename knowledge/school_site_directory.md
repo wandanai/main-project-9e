@@ -9,7 +9,7 @@
 • โทรศัพท์: 0-5471-9552 (โทรสาร 0-5471-9551)
 • อีเมลสารบรรณ: Saraban@technicnan.ac.th
 • เว็บไซต์: www.technicnan.ac.th
-• Facebook: https://www.facebook.com/NANNTC01
+• Facebook: https://www.facebook.com/NANNTC01 และ https://www.facebook.com/NanTechnicalCollege (ผู้ดูแลโครงการแจ้ง 2026-12-27)
 • แผนที่/ที่ตั้ง: https://www.technicnan.ac.th/IS_his4.php
 • ผู้ดูแลเว็บ: admin@technicnan.ac.th โทร 0-5471-9552 ต่อ 150
 เว็บไม่ได้ระบุเบอร์ตรงของแต่ละงาน (เช่น งานทะเบียน) ให้โทรเบอร์กลางแล้วขอต่อแผนกที่ต้องการ และเว็บไม่ได้ระบุเวลาทำการ จึงยังบอกเวลาไม่ได้ครับ
