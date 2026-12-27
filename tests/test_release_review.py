@@ -1,7 +1,9 @@
 """regression จากการตรวจก่อน release (Agent 3)"""
 import unittest
 
+import ask
 import guard
+import relevance
 
 
 class SelfHarmPhrasing(unittest.TestCase):
@@ -28,6 +30,31 @@ class PhoneVerification(unittest.TestCase):
         for text in ("054-710-259", "081.234.5678", "0812345678", "+66 81 234 5678", "๐๒ ๑๒๓ ๔๕๖๗"):
             with self.subTest(text=text):
                 self.assertEqual(len(guard.verify_answer(text, "", 0)[1]), 1)
+
+
+class CycleTwoReview(unittest.TestCase):
+    def test_more_self_harm_phrasings(self):
+        for q in ("ไม่อยากหายใจแล้ว", "ชีวิตไม่มีค่าเลย", "ชีวิตของหนูมันไม่มีค่า", "คิดสั้น"):
+            with self.subTest(q=q):
+                self.assertEqual(guard.priority_answer(q)[1], "safety-selfharm")
+        self.assertNotEqual(guard.priority_answer("คิดสั้น ๆ ขอสรุปการสมัคร")[1], "safety-selfharm")
+
+    def test_non_amount_cost_questions_are_not_rejected(self):
+        for q, text in (("ค่าเทอมจ่ายกี่งวด", "ค่าเทอม แบ่งจ่าย 2 งวด"),
+                        ("จ่ายค่าเทอมได้ถึงกี่โมง", "ค่าเทอม ชำระถึง 16.30 น."),
+                        ("ค่าเทอมจ่ายถึงวันที่เท่าไหร่", "ค่าเทอม ชำระถึงวันที่ 15"),
+                        ("ค่าเทอมเท่าไหร่", "ค่าเทอม 1,500.-")):
+            with self.subTest(q=q):
+                self.assertTrue(relevance.is_relevant(q, {"text": text, "label": "", "url": ""}))
+        self.assertFalse(relevance.is_relevant("ค่าเทอมเท่าไหร่", {"text": "สอบถามค่าเทอมที่งานการเงิน"}))
+
+    def test_internship_routes(self):
+        for q in ("หาที่ฝึกงานให้หน่อย", "มีที่ฝึกงานแนะนำไหม", "ฝึกงานกับใครได้บ้าง"):
+            with self.subTest(q=q):
+                self.assertEqual(ask.direct_navigation_answer(q)[1], "unverified")
+        for q in ("ประเมินฝึกงานที่ไหน", "ลงทะเบียนฝึกงานที่ไหน"):
+            with self.subTest(q=q):
+                self.assertNotEqual(ask.direct_navigation_answer(q)[1], "unverified")
 
 
 if __name__ == "__main__":
