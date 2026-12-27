@@ -7,11 +7,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import ask
-import rag_common as rc
+import relevance
 
 
 class TopicChange(unittest.TestCase):
-    HISTORY = [("สมัครเรียนต้องทำยังไง", "ตอบ")]
+    HISTORY = (("สมัครเรียนต้องทำยังไง", "ตอบ"),)
 
     def search(self, question):
         return ask.retrieval_question(question, self.HISTORY)
@@ -45,6 +45,42 @@ class PerTopicCap(unittest.TestCase):
 
     def test_web_pages_stay_capped_per_url(self):
         self.assertEqual(len(self.found("web", ["ก", "ข", "ค", "ง"])), 2)
+
+class InternshipPlace(unittest.TestCase):
+    """T7: ถามหาที่ฝึกงานต้องไม่ได้ขั้นตอนเมนู"""
+
+    def test_asking_where_to_intern_is_unconfirmed(self):
+        for q in ("ฝึกงานที่ไหนได้บ้าง", "บริษัทไหนรับฝึกงาน", "มีสถานประกอบการฝึกงานแนะนำไหม"):
+            text, kind = ask.direct_navigation_answer(q)
+            self.assertEqual(kind, "unverified", q)
+            self.assertNotIn("std2018", text)
+
+    def test_request_form_still_gets_the_menu(self):
+        for q in ("ยื่นคำร้องฝึกงานยังไง", "ยื่นคำร้องฝึกงานที่ไหน", "ฝึกงาน ศธ.02 เมนูไหน",
+                  "ดูผลการฝึกงานที่ไหน", "บันทึกการฝึกงานส่งที่ไหน", "สมุดฝึกงานรับที่ไหน"):
+            self.assertEqual(ask.direct_navigation_answer(q)[1], "std02-navigation", q)
+
+
+class AmountEvidence(unittest.TestCase):
+    """T8: ถามจำนวน หลักฐานต้องมีจำนวนหน่วยนั้นจริง"""
+
+    def relevant(self, question, text):
+        return relevance.is_relevant(question, {"url": "u", "text": text})
+
+    def test_money_and_hours_need_a_number(self):
+        for question, without, with_number in (
+            ("ค่าเทอมกี่บาท", "ค่าเทอมสอบถามงานการเงิน", "ค่าเทอม ๑,๕๐๐ บาท"),
+            ("ฝึกงานต้องฝึกกี่ชั่วโมง", "คำร้องขอฝึกงาน", "ฝึกงาน 320 ชั่วโมง"),
+            ("เรียนทวิภาคีได้เงินเดือนเท่าไร", "งานทวิภาคี", "ทวิภาคี เบี้ยเลี้ยง 200 บาท"),
+        ):
+            self.assertFalse(self.relevant(question, without), question)
+            self.assertTrue(self.relevant(question, with_number), question)
+
+    def test_free_of_charge_counts_as_an_answer(self):
+        self.assertTrue(self.relevant("ค่าสมัครกี่บาท", "สมัครเรียนฟรี"))
+
+    def test_non_amount_questions_are_unchanged(self):
+        self.assertTrue(self.relevant("ค่าเทอมจ่ายที่ไหน", "ค่าเทอมชำระที่งานการเงิน"))
 
 
 if __name__ == "__main__":

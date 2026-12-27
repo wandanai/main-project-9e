@@ -69,8 +69,20 @@ def names_new_subject(question):
     return has_subject(q) or bool(_OTHER_SUBJECTS.search(q))
 
 
+# ถามจำนวน -> หลักฐานต้องมีตัวเลขหน่วยนั้น (หรือบอกว่าฟรี) ไม่ใช่แค่พูดถึงเรื่องเดียวกัน
+_AMOUNTS = tuple((re.compile(asked), re.compile(need)) for asked, need in (
+    (rf"กี่\s*บาท|เงินเดือน|เบี้ยเลี้ยง|ราคา|(?:{_COST}|ค่าสมัคร|ค่าชุด).{{0,20}}(?:เท่าไ|กี่)",
+     r"\d[\d,]*\s*บาท|ฟรี|ไม่มีค่า|ไม่เสียค่า"),
+    (r"กี่\s*ชั่วโมง|กี่\s*ชม", r"\d\s*(?:ชั่วโมง|ชม)"),
+))
+_THAI_DIGITS = str.maketrans("๐๑๒๓๔๕๖๗๘๙", "0123456789")
+
+
 def is_relevant(question, chunk):
     evidence = f"{chunk.get('label', '')}\n{chunk.get('text', '')}\n{chunk.get('url', '')}".lower()
+    numbers = evidence.translate(_THAI_DIGITS)
+    if any(asked.search(question) and not need.search(numbers) for asked, need in _AMOUNTS):
+        return False
     topics = [need for asked, need in _TOPICS if asked.search(question)]
     if topics:
         return all(need.search(evidence) for need in topics)

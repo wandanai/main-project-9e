@@ -53,6 +53,9 @@ def requested_systems(question):
     return None
 
 
+_INTERN = r"(?:ฝึกงาน|ฝึกประสบการณ์|ฝึกอาชีพ)"
+_PLACE_ASK = r"(?:ที่ไหน|บริษัทไหน|ที่ใด|บริษัท|สถานประกอบการ|สถานที่|หน่วยงานไหน)"
+INTERNSHIP_PLACE = re.compile(rf"{_INTERN}.{{0,20}}{_PLACE_ASK}|{_PLACE_ASK}.{{0,20}}{_INTERN}")
 STUDENT_SERVICE_ROUTES = [
     (r"ตรวจสอบรายวิชาตามแผน|เช็ก.*วิชา.*ตามแผน|เช็ค.*วิชา.*ตามแผน", "ตรวจสอบรายวิชาตามแผนการเรียน"),
     (r"ผลการเรียน|เกรดดู|ดูเกรด|เช็กเกรด|เช็คเกรด|เช็คผลการเรียน|ดูผลเรียน|(?<!ประกาศ)(?:ผลสอบ|คะแนนสอบ)(?!เข้า)", "ผลการเรียน"),
@@ -269,6 +272,12 @@ def direct_navigation_answer(question):
 
     if sf.FEE_PATTERN.search(question) or sf.is_general_fee_question(question) or re.search(r"ความประพฤติ|กยศ|กู้ยืม", question):
         return None, None  # ให้ school_facts ตอบ: ถามอัตราค่าเทอม/ใบรับรองความประพฤติ ไม่ใช่เมนู ศธ.02
+
+    if INTERNSHIP_PLACE.search(question) and not re.search(r"คำร้อง|ยื่น|เมนู|ฟอร์ม|ระบบ|ศธ|std|ผล|บันทึก|สมุด|ใบ|เอกสาร|ส่ง|ดู", question, re.IGNORECASE):
+        return (  # ถามหาที่ฝึกงาน ไม่ใช่วิธียื่นคำร้อง และไม่มีรายชื่อสถานประกอบการที่ยืนยันแล้ว
+            "ยังไม่มีข้อมูลยืนยันเรื่องสถานที่หรือบริษัทที่รับฝึกงานครับ แนะนำให้สอบถามงานอาชีวศึกษาระบบทวิภาคีและความร่วมมือ "
+            f"หรือครูประจำแผนก (เบอร์กลาง {sf.CONTACT['phone']})"
+        ), "unverified"
 
     faq_intent = match_fast_faq(question)
     is_student_request = any(re.search(pattern, question, re.IGNORECASE) for pattern, _ in REQUEST_ROUTES)

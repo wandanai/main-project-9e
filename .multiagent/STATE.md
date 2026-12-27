@@ -1,10 +1,11 @@
 # STATE
 
-- อัปเดต: 2026-12-26 โดย Agent 1 (วางแผนรอบ 2)
+- อัปเดต: 2026-12-26 โดย Agent 1 (วางแผนรอบ 2) และ Agent 2 (พัฒนา)
 - รอบที่ 1 ปิดแล้ว ออกเป็น `v3` (`main` = `v3` ยกเว้น README ของ `v3` ที่เป็น changelog)
 - Cycle branch: `claude/agent1-plan-cycle2`
-- คิวถัดไป: **Agent 2**
-- Quality gate: unittest 214 · eval 42/42 · knowledge ตรงกัน
+- งาน Agent 2: `claude/agent2-core-cycle2` (PR → cycle branch) T5–T8 เสร็จ รอตรวจ
+- คิวถัดไป: **Agent 3**
+- Quality gate: unittest 223 · eval 44/44 · knowledge ตรงกัน
 - ยังไม่เคยวัด: RAG กับ Ollama จริง, crawl เว็บจริง, Windows
 
 ## การตัดสินใจ
