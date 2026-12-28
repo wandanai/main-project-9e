@@ -156,3 +156,9 @@
 - ตรวจซ้ำ `file/IT/`: ยัง 403 และ `สำรองข้อมูล.pdf` ยังเป็นหน้า error → A4-T6 ยังเปิด
 - ticket ใหม่ A4-T8: "RMS กับ ศธ.02 ใช้รหัสเดียวกันไหม" ยังไปทาง RAG และไม่มีข้อมูลบัญชีร่วมในคลังความรู้ — เสี่ยงโมเดลเดา
 - อัปเดต `docs/GAP_REGISTER.md`, `docs/UNSEEN_RAG_QUESTIONS_2026-12-28.md` (บันทึกการตรวจซ้ำ) และ `.multiagent/AGENT4_REPORT.md` เป็น v10
+
+## 2026-12-28 — Agent 4 (v0) หลัง v11
+- rebase `v0/agent4-gap-register` บน `main` `8b5a3ca`; quality gate v11: unittest 276 · eval 44/44 · knowledge ตรงกัน
+- ตรวจแล้ว: ไม่มี `file/IT/` ใน `school_facts.py`/`knowledge/` (A4-T6 ปิด), `tests/rag_questions_unseen.json` ตรงกับข้อเสนอ 12 ข้อ (A4-T7 ปิด), unseen เส้นทางออฟไลน์บน v11 ตรงเดิม
+- T13: 5 สำนวนบัญชีร่วมเข้า `system-comparison` ("ยังยืนยันไม่ได้") — เหลือ 4 สำนวนหลุด → ticket A4-T9 (`ไอดี ศธ.02 ใช้กับ RMS ได้ไหม`, `เดียวกับ`, `แยกจาก`, `login ... std02` เข้า `rms-login` ไม่มีคำว่า "ยืนยันไม่ได้")
+- อัปเดต `docs/GAP_REGISTER.md`, `docs/UNSEEN_RAG_QUESTIONS_2026-12-28.md` และ `.multiagent/AGENT4_REPORT.md` เป็น v11
