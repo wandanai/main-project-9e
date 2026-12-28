@@ -264,7 +264,8 @@ def direct_navigation_answer(question):
         return ("ยังไม่มีคู่มือยืนยันเมนูภายใน RMS หรือขั้นตอนใช้งานแต่ละเมนูครับ\n"
                 f"• ทางเข้า RMS: {sf.STUDENT_LINKS['rms_main']}\n"
                 f"ถ้าต้องการขั้นตอนการใช้งาน สอบถามวิทยาลัยได้ที่ {sf.CONTACT['phone']}"), "rms-manual"
-    if (re.search(r"ระบบคำร้อง|คำร้อง\s*(?:online|ออนไลน์)", question, re.IGNORECASE)
+    if (re.search(r"ระบบคำร้อง(?!เรียน)|คำร้อง(?!เรียน)\s*(?:online|ออนไลน์)", question, re.IGNORECASE)
+            and not re.search(r"กยศ|กู้ยืม|ทุน|หอพัก|ไม่ได้|ไม่ขึ้น|ขัดข้อง|error", question, re.IGNORECASE)
             and re.search(r"แนบ|เอกสาร|กี่วัน|ใช้เวลา|ค่าธรรมเนียม|ค่าใช้จ่าย|เสียเงิน|อนุมัติ", question)
             and not mentions_rms):
         return ("เอกสารแนบ ระยะเวลา ค่าธรรมเนียม และการอนุมัติของระบบคำร้อง Online ยังไม่มีคู่มือยืนยันครับ\n"
@@ -276,11 +277,15 @@ def direct_navigation_answer(question):
     if login_question and (mentions_std02 or (not mentions_rms and not other_system)):
         return build_student_login_steps(), "std02-login"
     if mentions_rms and mentions_std02 and comparison:
+        # "คนละเว็บไซต์" ไม่ได้บอกว่าใช้บัญชีคนละชุด จึงต้องพูดตรง ๆ ว่ายังไม่รู้
+        account = ("\nส่วนจะใช้รหัสหรือบัญชีเดียวกันได้หรือไม่ ยังยืนยันไม่ได้ครับ"
+                   if re.search(r"รหัส|บัญชี|ยูส|user|password|ล็อกอิน|login|(?<!ทาง)เข้า", question, re.IGNORECASE) else "")
         return (
             "RMS กับ ศธ.02 Online เป็นคนละเว็บไซต์ครับ\n"
             "• RMS: https://rms.technicnan.ac.th/\n"
             "• ศธ.02 Online: https://std2018.vec.go.th/\n"
             "เมนูบริการนักเรียนและระบบคำร้องที่มีข้อมูล เป็นของ ศธ.02 Online ส่วนเมนู RMS ยังไม่มีคู่มือยืนยันครับ"
+            + account
         ), "system-comparison"
 
     if sf.FEE_PATTERN.search(question) or sf.is_general_fee_question(question) or re.search(r"ความประพฤติ|กยศ|กู้ยืม", question):

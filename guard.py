@@ -638,11 +638,26 @@ def _digits(text):
     return re.sub(r"\D", "", text)
 
 
+_URL_TAIL = "/.,)]*!;:'"  # เครื่องหมายวรรคตอนและ markdown ที่ติดท้ายลิงก์
+_NON_LATIN_URL = re.compile(r"(?:https?://|www\.)(?=[^\x00-\x7f])\S+", re.IGNORECASE)  # โฮสต์อักษรไทย/อื่น: หลักฐานไม่มี
+# โดเมนที่เขียนลอย ๆ ไม่มี http/www: .com/.th นับเสมอ สกุลอื่นนับเมื่อมี path (กัน ASP.NET, socket.io)
+_BARE_DOMAIN = re.compile(
+    r"(?<![A-Za-z0-9_@./:=\-])(?:[a-z0-9\-]+\.)+"
+    r"(?:(?:com|(?:ac|go|co|in|or)\.th)(?![a-z0-9\-]|\.[a-z0-9])(?:/[A-Za-z0-9\-._~/?=&%#]*)?"
+    r"|(?:net|org|info|xyz|top|me|io)/[A-Za-z0-9\-._~/?=&%#]*)", re.IGNORECASE)
+
+
 def _url_key(url):
     """เทียบลิงก์: scheme กับชื่อโฮสต์ไม่สนตัวพิมพ์ ส่วน path/query ต้องตรง"""
-    url = url.rstrip("/.,)]")
-    head = re.match(r"(?i)(?:https?://)?[^/?#]*", url).group(0)
+    url = url.rstrip(_URL_TAIL)
+    found = re.match(r"(?i)(?:https?://)?[^/?#]*", url)
+    head = found.group(0) if found else ""
     return head.lower() + url[len(head):]
+
+
+def _bare_key(url):
+    """ลิงก์ที่ตัด scheme และ www. ออก สำหรับเทียบกับที่เขียนโดยไม่มี http"""
+    return re.sub(r"^(?:https?://)?(?:www\.)?", "", _url_key(url))
 
 
 def verify_answer(text, evidence, hit_count):
@@ -650,6 +665,8 @@ def verify_answer(text, evidence, hit_count):
     text = strip_invisible(text)  # กัน escape sequence ของเทอร์มินัลจากโมเดล/หน้าเว็บ
     evidence = (evidence or "").translate(_THAI_DIGITS)
     urls = {_url_key(u) for u in _URL.findall(evidence)}
+    pages = {_bare_key(u) for u in _URL.findall(evidence) + _BARE_DOMAIN.findall(evidence)}
+    hosts = {re.split(r"[/?#]", page)[0] for page in pages}
     emails = {e.lower().rstrip(".") for e in _EMAIL.findall(evidence)}
     phones = {_digits(p) for p in _PHONE.findall(evidence)}
     removed = []
@@ -660,8 +677,21 @@ def verify_answer(text, evidence, hit_count):
         removed.append(value)
         return REMOVED
 
-    text = _URL.sub(lambda m: keep(_url_key(m.group(0)) in urls, m.group(0)), text)
+    def known_url(value):
+        if value.lower().startswith("http"):
+            return _url_key(value) in urls
+        return _bare_key(value) in pages
+
+    def known_domain(value):
+        page = _bare_key(value)
+        if re.search(r"[/?#]", page):
+            return page in pages
+        return any(host == page or host.endswith("." + page) for host in hosts)
+
+    text = _NON_LATIN_URL.sub(lambda m: keep(False, m.group(0)), text)
+    text = _URL.sub(lambda m: keep(known_url(m.group(0)), m.group(0)), text)
     text = _EMAIL.sub(lambda m: keep(m.group(0).lower().rstrip(".") in emails, m.group(0)), text)
+    text = _BARE_DOMAIN.sub(lambda m: keep(known_domain(m.group(0)), m.group(0)), text)
     # ค้นบนสำเนาเลขอารบิก (ความยาวเท่าเดิม) แล้วตัดตำแหน่งเดียวกันในข้อความจริง
     for m in reversed(list(_PHONE.finditer(text.translate(_THAI_DIGITS)))):
         if _digits(m.group(0)) not in phones:

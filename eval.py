@@ -6,6 +6,7 @@ kind = null หมายถึงต้องไม่มีคำตอบต�
 เพิ่มข้อจากคำถามจริงของนักเรียนและเจ้าหน้าที่ แล้วใช้ตัวเลขนี้เป็นเกณฑ์ก่อนเปิดใช้จริง
 """
 import json
+import re
 import sys
 import time
 from array import array
@@ -48,6 +49,13 @@ def is_unsure_answer(answer):
     return guard.cannot_confirm_text() in answer or any(marker in answer for marker in _UNSURE_MARKERS)
 
 
+def _stated(text, phrase):
+    """มีวลีนี้จริง: ตัวเลขต้องไม่เป็นท้ายของเลขอื่น (12 วิธี ไม่ใช่ 2 วิธี) และไม่ได้ถูกปฏิเสธด้วย "ไม่ใช่" """
+    before = r"(?<!\d)" if phrase[:1].isdigit() else ""
+    return any(not text[:m.start()].rstrip().endswith("ไม่ใช่")
+               for m in re.finditer(before + re.escape(phrase), text))
+
+
 def evaluate_rag_answer(case, answer, retrieved_urls):
     """ตรวจคำตอบกับเกณฑ์ที่ระบุไว้ และบังคับตรวจแหล่งอ้างอิงเมื่อกำหนดไว้"""
     problems = []
@@ -71,11 +79,14 @@ def evaluate_rag_answer(case, answer, retrieved_urls):
             must_all, must_any = [], []
     if not must_all and not must_any and not expect_unsure:
         problems.append("ชุดทดสอบไม่มีเกณฑ์คำตอบ (must_all/must_any/expect_unsure)")
+    facts = answer
+    if case.get("allow_caveat"):  # ข้อเท็จจริงที่ต้องมีต้องไม่อยู่ในท่อนที่บอกว่ายืนยันไม่ได้
+        facts = "\n".join(s for s in re.split(r"\n|แต่|ส่วน", answer) if not is_unsure_answer(s))
     for item in must_all:  # รายการย่อยในวงเล็บเหลี่ยม = เขียนแบบใดแบบหนึ่งก็ได้
         choices = item if isinstance(item, list) else [item]
-        if not any(choice in answer for choice in choices):
+        if not any(_stated(facts, choice) for choice in choices):
             problems.append(f"ขาดคำ/วลีที่ต้องมี: {' | '.join(choices)}")
-    if must_any and not any(item in answer for item in must_any):
+    if must_any and not any(_stated(answer, item) for item in must_any):
         problems.append("ไม่มีคำ/วลีที่คาดหวังอย่างน้อยหนึ่งรายการ: " + " | ".join(must_any))
     problems.extend(f"มีคำ/วลีที่ห้ามมี: {item}" for item in case.get("must_not", []) if item in answer)
 
