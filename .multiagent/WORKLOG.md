@@ -75,6 +75,10 @@
 ## 2026-12-27 — Claude
 - เจ้าของแจ้งเพจ Facebook สองเพจ; บอตแสดงทั้งสองลิงก์ (ปิด A4-T5), ออก `v7`
 
+## 2026-12-28 — Agent 4 (v0) หลัง v7
+- rebase `v0/agent4-gap-register` บน `main` `1101e41`; quality gate v7: unittest 246 · eval 44/44 · knowledge ตรงกัน · retrieval 51 ข้อ hit@5 91.2% MRR 0.708 · รั่ว 5/17
+- อัปเดต `docs/GAP_REGISTER.md` และ `.multiagent/AGENT4_REPORT.md` เป็น v7: ปิด A4-T5 (เจ้าของยืนยัน `NANNTC01` + `NanTechnicalCollege`), เพิ่มข้อสังเกตเพจ footer และคำถามเรื่อง `CHECKED_ON`
+
 ## 2026-12-28 — Claude (รอบ 5)
 - รับรายงานโมเดลจริงครั้งแรก; แก้ตัวกรองลิงก์, เส้นทางเทียบ RMS, ไฟล์ความรู้ RMS, การให้คะแนน; ออก `v8`
 
