@@ -57,6 +57,8 @@ _INTERN = r"(?:ฝึกงาน|ฝึกประสบการณ์|ฝึ
 _PLACE_ASK = r"(?:ที่ไหน|บริษัทไหน|ที่ใด|บริษัท|สถานประกอบการ|สถานที่|หน่วยงานไหน)"
 INTERNSHIP_PLACE = re.compile(
     rf"{_INTERN}.{{0,20}}{_PLACE_ASK}|{_PLACE_ASK}.{{0,20}}{_INTERN}|(?:หา|มี|แนะนำ)ที่{_INTERN}|{_INTERN}กับใคร")
+_ACCOUNT = r"รหัส(?!วิชา)|บัญชี|ยูส|user|password|พาส|ล็อกอิน|login|ไอดี"
+_SAME = r"เดียวกัน|เหมือนกัน|ร่วมกัน|อันเดียว|ชุดเดียว|ตัวเดียว|คนละ(?:อัน|ชุด|ตัว)"
 STUDENT_SERVICE_ROUTES = [
     (r"ตรวจสอบรายวิชาตามแผน|เช็ก.*วิชา.*ตามแผน|เช็ค.*วิชา.*ตามแผน", "ตรวจสอบรายวิชาตามแผนการเรียน"),
     (r"ผลการเรียน|เกรดดู|ดูเกรด|เช็กเกรด|เช็คเกรด|เช็คผลการเรียน|ดูผลเรียน|(?<!ประกาศ)(?:ผลสอบ|คะแนนสอบ)(?!เข้า)", "ผลการเรียน"),
@@ -256,6 +258,11 @@ def direct_navigation_answer(question):
     mentions_std02 = bool(STD02_PATTERN.search(question))
     comparison = bool(re.search(r"ต่างกัน|เหมือนกัน|อันเดียวกัน|ระบบเดียวกัน|ร่วมกัน|เปรียบเทียบ", question))
     login_question = bool(re.search(r"ล็อกอิน|login|เข้าสู่ระบบ|เข้าใช้งาน|เข้าระบบ|อยากเข้า\s*ศธ|^เข้า\s*(?:ศธ\s*\.?\s*0?2|std\s*\.?\s*2018)\s*(?:online|ออนไลน์)?\s*(?:ได้)?(?:ยังไง|อย่างไร|ตรงไหน)", question, re.IGNORECASE))
+    # ถามว่าสองระบบใช้บัญชีร่วมกันไหม ไม่ใช่ถามวิธีเข้าระบบ (ลืมรหัส/ดูเกรดยังไปเส้นทางเดิม)
+    short_std02 = re.search(r"(?<![a-z])std\s*\.?\s*0?2(?!\d)", question, re.IGNORECASE)  # เขียนย่อว่า std02
+    if (mentions_rms and (mentions_std02 or short_std02) and re.search(_ACCOUNT, question, re.IGNORECASE) and re.search(_SAME, question)
+            and not re.search(r"ลืม|เกรด|ผลการเรียน", question)):
+        comparison, login_question, mentions_std02 = True, False, True
     if login_question and mentions_rms and not mentions_std02:
         return sf.rms_text(), "rms-login"
     if (mentions_rms and not mentions_std02 and not login_question
@@ -279,7 +286,7 @@ def direct_navigation_answer(question):
     if mentions_rms and mentions_std02 and comparison:
         # "คนละเว็บไซต์" ไม่ได้บอกว่าใช้บัญชีคนละชุด จึงต้องพูดตรง ๆ ว่ายังไม่รู้
         account = ("\nส่วนจะใช้รหัสหรือบัญชีเดียวกันได้หรือไม่ ยังยืนยันไม่ได้ครับ"
-                   if re.search(r"รหัส|บัญชี|ยูส|user|password|ล็อกอิน|login|(?<!ทาง)เข้า", question, re.IGNORECASE) else "")
+                   if re.search(rf"{_ACCOUNT}|(?<!ทาง)เข้า", question, re.IGNORECASE) else "")
         return (
             "RMS กับ ศธ.02 Online เป็นคนละเว็บไซต์ครับ\n"
             "• RMS: https://rms.technicnan.ac.th/\n"
