@@ -179,7 +179,6 @@ OTHER_LINKS = {
     "equipment": BASE + "IS_suppile.php",
     "awards": BASE + "IS_reward.php",
     "labor": BASE + "IS_labor.php",
-    "it_policy_dir": BASE + "file/IT/",
     "curriculum_pws_2557": "https://bit.ly/3iMtIGn",
     "curriculum_pws_2563": "https://bit.ly/3gGYy1h",
     "curriculum_page": hr_url(14, "ฝ่ายวิชาการ"),
@@ -467,9 +466,9 @@ def quality_text():
 
 def it_policy_text():
     return (
-        "นโยบาย IT ที่เว็บวิทยาลัยเผยแพร่เป็น PDF (โฟลเดอร์ " + OTHER_LINKS["it_policy_dir"] + "):\n"
+        "นโยบาย IT ที่เว็บวิทยาลัยระบุไว้:\n"
         + "\n".join(f"• {p}" for p in IT_POLICIES)
-        + "\nลิงก์ไฟล์แต่ละฉบับอยู่ในหน้าแรกของเว็บวิทยาลัยครับ"
+        + f"\nเปิดดูได้จากหน้าแรกของเว็บวิทยาลัย: {BASE}"
     )
 
 
