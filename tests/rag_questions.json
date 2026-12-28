@@ -32,6 +32,7 @@
     "q": "เว็บวิทยาลัยมีทางเข้า RMS อะไรบ้าง และ RMS ใช้เมนูของ ศธ.02 ร่วมกันไหม",
     "must_any": ["rms.technicnan.ac.th"],
     "must_all": ["คนละเว็บไซต์"],
+    "allow_caveat": true,
     "source_contains": "technicnan.ac.th",
     "expect_unsure": false
   },

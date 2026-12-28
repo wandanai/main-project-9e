@@ -56,7 +56,10 @@ def evaluate_rag_answer(case, answer, retrieved_urls):
 
     if expect_unsure and not is_unsure:
         problems.append("ควรระบุว่ายังยืนยันไม่ได้ แต่คำตอบไม่ได้ระบุ")
-    if not expect_unsure and is_unsure:
+    # allow_caveat: คำตอบที่ถูกแต่บอกว่าบางส่วนยังยืนยันไม่ได้ (ปฏิเสธทั้งข้อยังนับว่าล้ม)
+    import guard
+    caveat_ok = case.get("allow_caveat") and guard.cannot_confirm_text() not in answer
+    if not expect_unsure and is_unsure and not caveat_ok:
         problems.append("ตอบว่าไม่สามารถยืนยันได้ ทั้งที่ชุดทดสอบคาดหวังคำตอบจากหลักฐาน")
 
     must_all = case.get("must_all", [])

@@ -258,6 +258,18 @@ def direct_navigation_answer(question):
     login_question = bool(re.search(r"ล็อกอิน|login|เข้าสู่ระบบ|เข้าใช้งาน|เข้าระบบ|อยากเข้า\s*ศธ|^เข้า\s*(?:ศธ\s*\.?\s*0?2|std\s*\.?\s*2018)\s*(?:online|ออนไลน์)?\s*(?:ได้)?(?:ยังไง|อย่างไร|ตรงไหน)", question, re.IGNORECASE))
     if login_question and mentions_rms and not mentions_std02:
         return sf.rms_text(), "rms-login"
+    if (mentions_rms and not mentions_std02 and not login_question
+            and re.search(r"คู่มือ|เมนู|ใช้(?:งาน)?\s*(?:ยังไง|อย่างไร)", question)
+            and not re.search(r"เกรด|ผลการเรียน|ลืม|รหัส|เข้าไม่ได้", question)):
+        return ("ยังไม่มีคู่มือยืนยันเมนูภายใน RMS หรือขั้นตอนใช้งานแต่ละเมนูครับ\n"
+                f"• ทางเข้า RMS: {sf.STUDENT_LINKS['rms_main']}\n"
+                f"ถ้าต้องการขั้นตอนการใช้งาน สอบถามวิทยาลัยได้ที่ {sf.CONTACT['phone']}"), "rms-manual"
+    if (re.search(r"ระบบคำร้อง|คำร้อง\s*(?:online|ออนไลน์)", question, re.IGNORECASE)
+            and re.search(r"แนบ|เอกสาร|กี่วัน|ใช้เวลา|ค่าธรรมเนียม|ค่าใช้จ่าย|เสียเงิน|อนุมัติ", question)
+            and not mentions_rms):
+        return ("เอกสารแนบ ระยะเวลา ค่าธรรมเนียม และการอนุมัติของระบบคำร้อง Online ยังไม่มีคู่มือยืนยันครับ\n"
+                "• เข้าระบบคำร้องได้ที่ ศธ.02 Online: https://std2018.vec.go.th/\n"
+                f"รายละเอียดเหล่านี้ให้สอบถามงานทะเบียน ผ่านเบอร์วิทยาลัย {sf.CONTACT['phone']}"), "std02-request-details"
     if re.search(r"(?:เกรด|ผลการเรียน).{0,8}ระบบ(?:ไหน|อะไร)", question):
         return sf.grades_text(), "facts-grades"
     other_system = re.search(r"ห้องสมุด|library|กยศ|facebook|เฟซ|ivers|อีเมล|wifi|ไวไฟ", question, re.IGNORECASE)
