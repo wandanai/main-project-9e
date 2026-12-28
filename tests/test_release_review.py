@@ -57,5 +57,18 @@ class CycleTwoReview(unittest.TestCase):
                 self.assertNotEqual(ask.direct_navigation_answer(q)[1], "unverified")
 
 
+class CycleSixReview(unittest.TestCase):
+    def test_invented_short_links_are_removed(self):
+        for link in ("bit.ly/abc", "forms.gle/abc", "youtu.be/abc", "discord.gg/abc"):
+            with self.subTest(link=link):
+                text, removed = guard.verify_answer(f"กรอกที่ {link}", "https://rms.technicnan.ac.th/", 1)
+                self.assertNotIn(link, text)
+                self.assertEqual(len(removed), 1)
+
+    def test_short_link_present_in_evidence_is_kept(self):
+        text = "กรอกที่ forms.gle/abc"
+        self.assertEqual(guard.verify_answer(text, "https://forms.gle/abc", 1), (text, []))
+
+
 if __name__ == "__main__":
     unittest.main()

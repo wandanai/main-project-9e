@@ -644,7 +644,7 @@ _NON_LATIN_URL = re.compile(r"(?:https?://|www\.)(?=[^\x00-\x7f])\S+", re.IGNORE
 _BARE_DOMAIN = re.compile(
     r"(?<![A-Za-z0-9_@./:=\-])(?:[a-z0-9\-]+\.)+"
     r"(?:(?:com|(?:ac|go|co|in|or)\.th)(?![a-z0-9\-]|\.[a-z0-9])(?:/[A-Za-z0-9\-._~/?=&%#]*)?"
-    r"|(?:net|org|info|xyz|top|me|io)/[A-Za-z0-9\-._~/?=&%#]*)", re.IGNORECASE)
+    r"|(?:net|org|info|xyz|top|me|io|ly|gle|be|gg|cc|co|link)/[A-Za-z0-9\-._~/?=&%#]*)", re.IGNORECASE)
 
 
 def _url_key(url):
