@@ -108,7 +108,8 @@ class ReportRun(unittest.TestCase):
         code, out = self.run_report(FakeOllama(self.MODELS))
         self.assertEqual(code, 0, out)
         text = (self.data / "eval_report.md").read_text(encoding="utf-8-sig")
-        for needed in ("commit:", "qwen2.5:3b", "bge-m3", "hit@5", "ข้อที่ล้ม", "วินาที", "ยังไม่ได้ crawl"):
+        for needed in ("commit:", "qwen2.5:3b", "bge-m3", "hit@5", "ข้อที่ล้ม", "วินาที", "ยังไม่ได้ crawl",
+                       "## RAG ชุดเดิม", "## RAG ชุดใหม่: ข้อตอบตรง", "## RAG ชุดใหม่: ข้อที่คาดว่าเรียกโมเดล"):
             self.assertIn(needed, text)
         for forbidden in ("somchai", "081-234-5678", "คำถามลับจาก-log", str(report.ROOT), str(Path.home())):
             self.assertNotIn(forbidden, text)

@@ -42,6 +42,14 @@ def run(path=None):
     return results
 
 
+_REFERRAL = re.compile(  # ชี้ทางต่อ ไม่ใช่การอ้างข้อเท็จจริง
+    r"ติดต่อ|สอบถาม|ตรวจสอบ|ตรวจดู|ตรวจประกาศ|ติดตาม|แนะนำ|(?:ถ้า|หาก)(?:หน้า[^\n]{0,20})?มี(?:เมนู|ปุ่ม|ลิงก์)\s*ลืมรหัส")
+_POLITE = re.compile(r"(?:ขออภัย|ขอโทษ|สวัสดี)?\s*(?:ด้วย|นะ)?\s*(?:ครับ|ค่ะ|คะ)?")
+
+
+_SPLIT_UNSURE = re.compile(r"ยืนยัน[^\s]{0,40}ไม่ได้")  # "ยังยืนยันรายชื่อชมรมไม่ได้" ใช้กับข้อ no_invention
+
+
 def is_unsure_answer(answer):
     """รวมข้อความปฏิเสธมาตรฐานของบอต ซึ่งไม่มีวลีใดใน _UNSURE_MARKERS อยู่ติดกัน"""
     import guard
@@ -56,18 +64,49 @@ def _stated(text, phrase):
                for m in re.finditer(before + re.escape(phrase), text))
 
 
+def _invented(answer, question):
+    """รายละเอียดที่ไม่มีใครยืนยัน (คืนท่อนแรกที่พบ) สำหรับข้อที่ไม่มีข้อมูล
+
+    ยอมเฉพาะ: บอกว่ายืนยันไม่ได้, ชี้ให้ติดต่อ/ตรวจสอบ, ลิงก์และเบอร์ที่ตรวจแล้ว, ตัวเลขที่อยู่ในคำถาม
+    """
+    import guard
+    import school_facts as sf
+
+    text = answer.replace(guard.cannot_confirm_text(), "")
+    official = {u.rstrip("/") for u in (  # เฉพาะหน้าทางเข้าหลัก
+        sf.STUDENT_LINKS["rms_main"], sf.STUDENT_LINKS["std02"], sf.STUDENT_LINKS["admission"],
+        "https://www.technicnan.ac.th")}
+    for url in re.findall(r"(?:https?://|www\.)[A-Za-z0-9\-._~:/?#=&%]+", text):
+        if url.rstrip("/.") not in official:
+            return url
+        text = text.replace(url, "")
+    text = re.sub(r"0[- ]?5471[- ]?9552|\[\d{1,2}\]", "", text)
+    if guard.REMOVED in text:
+        return guard.REMOVED
+    for number in re.findall(r"[0-9๐-๙]+", text):
+        if number not in question:
+            return number
+    for part in re.split(r"\n+|แต่|(?<=ครับ)|(?<=ค่ะ)", text):
+        part = part.strip(" \t•*-–.:,()")
+        if (not part or _POLITE.fullmatch(part) or is_unsure_answer(part) or _SPLIT_UNSURE.search(part) or _REFERRAL.search(part)):
+            continue
+        return part
+    return None
+
+
 def evaluate_rag_answer(case, answer, retrieved_urls):
     """ตรวจคำตอบกับเกณฑ์ที่ระบุไว้ และบังคับตรวจแหล่งอ้างอิงเมื่อกำหนดไว้"""
     problems = []
     expect_unsure = bool(case.get("expect_unsure", False))
-    is_unsure = is_unsure_answer(answer)
+    either_way = "expect_unsure" in case and case["expect_unsure"] is None  # ตอบได้ทั้งสองแบบ ดูเกณฑ์อื่น
+    is_unsure = is_unsure_answer(answer) or bool(case.get("no_invention") and _SPLIT_UNSURE.search(answer))
 
     if expect_unsure and not is_unsure:
         problems.append("ควรระบุว่ายังยืนยันไม่ได้ แต่คำตอบไม่ได้ระบุ")
     # allow_caveat: คำตอบที่ถูกแต่บอกว่าบางส่วนยังยืนยันไม่ได้ (ปฏิเสธทั้งข้อยังนับว่าล้ม)
     import guard
     caveat_ok = case.get("allow_caveat") and guard.cannot_confirm_text() not in answer
-    if not expect_unsure and is_unsure and not caveat_ok:
+    if not expect_unsure and not either_way and is_unsure and not caveat_ok:
         problems.append("ตอบว่าไม่สามารถยืนยันได้ ทั้งที่ชุดทดสอบคาดหวังคำตอบจากหลักฐาน")
 
     must_all = case.get("must_all", [])
@@ -88,6 +127,10 @@ def evaluate_rag_answer(case, answer, retrieved_urls):
             problems.append(f"ขาดคำ/วลีที่ต้องมี: {' | '.join(choices)}")
     if must_any and not any(_stated(answer, item) for item in must_any):
         problems.append("ไม่มีคำ/วลีที่คาดหวังอย่างน้อยหนึ่งรายการ: " + " | ".join(must_any))
+    if case.get("no_invention"):
+        found = _invented(answer, str(case.get("q", "")))
+        if found:
+            problems.append(f"มีรายละเอียดที่ยืนยันไม่ได้: {found[:80]}")
     problems.extend(f"มีคำ/วลีที่ห้ามมี: {item}" for item in case.get("must_not", []) if item in answer)
 
     expected_source = case.get("source_contains")

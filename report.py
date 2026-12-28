@@ -105,18 +105,46 @@ def _measure(cfg, index, rc, evaluation):
         error = str(exc)
         print("วัดการค้นคืนไม่สำเร็จ:", error)
     rag_cases = evaluation.load_rag_cases()
-    print(f"ถามโมเดลจริง {len(rag_cases)} ข้อ (อาจใช้เวลาหลายนาที) ...", flush=True)
+    unseen_cases = evaluation.load_rag_cases(ROOT / "tests" / "rag_questions_unseen.json")
+    total = len(rag_cases) + len(unseen_cases)
+    print(f"ถามโมเดลจริง {total} ข้อ (อาจใช้เวลาหลายนาที) ...", flush=True)
     rc.warmup(cfg)  # ไม่ให้เวลาโหลดโมเดลปนในเวลาตอบข้อแรก
     results = []
-    for number, case in enumerate(rag_cases, 1):
+    for number, case in enumerate(rag_cases + unseen_cases, 1):
         result = evaluation.run_rag_case(cfg, index, case)
+        result["group"] = case.get("group")
         results.append(result)
         verdict = "ไม่ผ่าน" if result["problems"] else "ผ่าน"
-        print(f"  [{number}/{len(rag_cases)}] {verdict} {result['seconds']:.1f} วินาที: {result['q']}", flush=True)
-    return retrieval, rows, error, results
+        print(f"  [{number}/{total}] {verdict} {result['seconds']:.1f} วินาที: {result['q']}", flush=True)
+    return retrieval, rows, error, results[:len(rag_cases)], results[len(rag_cases):]
 
 
-def build_report(cfg, index, rc, evaluation, version, retrieval, rows, error, results):
+def _rag_section(title, results, rc, evaluation):
+    lines = ["", title, ""]
+    if not results:
+        return lines + ["ไม่มีคำถามที่เปิดใช้งาน"]
+    s = evaluation.summarize_rag(results)
+    modelled = [r["seconds"] for r in results if r["called_model"]]
+    lines += [
+        f"- ผ่าน {s['passed']}/{s['cases']} ({s['accuracy']:.1%})",
+        f"- ตอบว่ายืนยันไม่ได้ {s['unsure']}/{s['cases']} | พบแหล่งที่คาดหวัง {s['sourced']}/{s['cases']}",
+        f"- เวลาตอบทุกข้อ: เฉลี่ย {s['mean_seconds']:.1f} วินาที, สูงสุด {s['max_seconds']:.1f} วินาที",
+    ]
+    if modelled:
+        lines.append(f"- เฉพาะข้อที่เรียกโมเดลตอบ ({len(modelled)} ข้อ): "
+                     f"เฉลี่ย {sum(modelled) / len(modelled):.1f} วินาที")
+    lines += ["", "ข้อที่ล้ม:", ""]
+    failed = []
+    for r in results:
+        if r["problems"]:
+            failed.append(f"- {r['q']} ({r['seconds']:.1f} วินาที)")
+            failed += [f"  - {scrub(p, rc)}" for p in r["problems"]]
+            if r["answer"]:
+                failed.append(f"  - คำตอบ: {scrub(r['answer'], rc)[:ANSWER_CHARS]}")
+    return lines + (failed or ["- ไม่มี"])
+
+
+def build_report(cfg, index, rc, evaluation, version, retrieval, rows, error, results, unseen):
     chunks = index["chunks"]
     web = sum(c.get("kind") != "knowledge" for c in chunks)
     lines = [
@@ -151,29 +179,11 @@ def build_report(cfg, index, rc, evaluation, version, retrieval, rows, error, re
             elif not r["expect_unsure"] and r["cut"]:
                 failed.append(f"- {r['q']}: ตัวกรองตัดแหล่งที่ถูกทิ้ง")
         lines += failed or ["- ไม่มี"]
-    lines += ["", "## RAG (ค้น + โมเดล)", ""]
-    if not results:
-        lines.append("ไม่มีคำถาม RAG ที่เปิดใช้งาน")
-    else:
-        s = evaluation.summarize_rag(results)
-        modelled = [r["seconds"] for r in results if r["called_model"]]
-        lines += [
-            f"- ผ่าน {s['passed']}/{s['cases']} ({s['accuracy']:.1%})",
-            f"- ตอบว่ายืนยันไม่ได้ {s['unsure']}/{s['cases']} | พบแหล่งที่คาดหวัง {s['sourced']}/{s['cases']}",
-            f"- เวลาตอบทุกข้อ: เฉลี่ย {s['mean_seconds']:.1f} วินาที, สูงสุด {s['max_seconds']:.1f} วินาที",
-        ]
-        if modelled:
-            lines.append(f"- เฉพาะข้อที่เรียกโมเดลตอบ ({len(modelled)} ข้อ): "
-                         f"เฉลี่ย {sum(modelled) / len(modelled):.1f} วินาที")
-        lines += ["", "ข้อที่ล้ม:", ""]
-        failed = []
-        for r in results:
-            if r["problems"]:
-                failed.append(f"- {r['q']} ({r['seconds']:.1f} วินาที)")
-                failed += [f"  - {scrub(p, rc)}" for p in r["problems"]]
-                if r["answer"]:
-                    failed.append(f"  - คำตอบ: {scrub(r['answer'], rc)[:ANSWER_CHARS]}")
-        lines += failed or ["- ไม่มี"]
+    lines += _rag_section("## RAG ชุดเดิม (เคยใช้หาจุดแก้แล้ว)", results, rc, evaluation)
+    lines += _rag_section("## RAG ชุดใหม่: ข้อตอบตรง (1–4 ไม่ได้วัดโมเดล)",
+                          [r for r in unseen if r["group"] == "direct"], rc, evaluation)
+    lines += _rag_section("## RAG ชุดใหม่: ข้อที่คาดว่าเรียกโมเดล (5–12)",
+                          [r for r in unseen if r["group"] == "model"], rc, evaluation)
     return "\n".join(lines) + "\n"
 
 
