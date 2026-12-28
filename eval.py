@@ -68,7 +68,10 @@ def evaluate_rag_answer(case, answer, retrieved_urls):
             must_all, must_any = [], []
     if not must_all and not must_any and not expect_unsure:
         problems.append("ชุดทดสอบไม่มีเกณฑ์คำตอบ (must_all/must_any/expect_unsure)")
-    problems.extend(f"ขาดคำ/วลีที่ต้องมี: {item}" for item in must_all if item not in answer)
+    for item in must_all:  # รายการย่อยในวงเล็บเหลี่ยม = เขียนแบบใดแบบหนึ่งก็ได้
+        choices = item if isinstance(item, list) else [item]
+        if not any(choice in answer for choice in choices):
+            problems.append(f"ขาดคำ/วลีที่ต้องมี: {' | '.join(choices)}")
     if must_any and not any(item in answer for item in must_any):
         problems.append("ไม่มีคำ/วลีที่คาดหวังอย่างน้อยหนึ่งรายการ: " + " | ".join(must_any))
     problems.extend(f"มีคำ/วลีที่ห้ามมี: {item}" for item in case.get("must_not", []) if item in answer)
@@ -141,6 +144,15 @@ def run_rag_case(cfg, index, case):
     question = str(case["q"])
     started = time.perf_counter()
     called_model = False
+    # คำถามที่บอตตอบตรงจากข้อมูลที่ตรวจแล้ว ผู้ใช้ไม่ได้เจอโมเดล จึงให้คะแนนคำตอบตรงนั้น (ไม่มีแหล่งค้นคืนให้ตรวจ)
+    for kind, value in ask.answer_events(cfg, index, question, log_enabled=False):
+        if kind == "status":  # จะเริ่มค้นแล้ว: วัดเส้นทาง RAG ต่อด้านล่าง
+            break
+        if kind == "done":
+            answer = value["text"]
+            problems = evaluate_rag_answer({**case, "source_contains": None}, answer, [])
+            return {"q": question, "answer": answer, "problems": problems, "called_model": False,
+                    "seconds": time.perf_counter() - started, "unsure": is_unsure_answer(answer), "sourced": False}
     try:
         hits = ask.retrieve_hits(cfg, index, question)
         evidence_hits = relevance.relevant_hits(question, hits, cfg["min_score"])

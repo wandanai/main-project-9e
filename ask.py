@@ -254,7 +254,7 @@ def direct_navigation_answer(question):
     question = normalize_navigation_question(question)
     mentions_rms = bool(RMS_PATTERN.search(question))
     mentions_std02 = bool(STD02_PATTERN.search(question))
-    comparison = bool(re.search(r"ต่างกัน|เหมือนกัน|อันเดียวกัน|ระบบเดียวกัน|เปรียบเทียบ", question))
+    comparison = bool(re.search(r"ต่างกัน|เหมือนกัน|อันเดียวกัน|ระบบเดียวกัน|ร่วมกัน|เปรียบเทียบ", question))
     login_question = bool(re.search(r"ล็อกอิน|login|เข้าสู่ระบบ|เข้าใช้งาน|เข้าระบบ|อยากเข้า\s*ศธ|^เข้า\s*(?:ศธ\s*\.?\s*0?2|std\s*\.?\s*2018)\s*(?:online|ออนไลน์)?\s*(?:ได้)?(?:ยังไง|อย่างไร|ตรงไหน)", question, re.IGNORECASE))
     if login_question and mentions_rms and not mentions_std02:
         return sf.rms_text(), "rms-login"

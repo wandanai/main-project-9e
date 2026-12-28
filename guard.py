@@ -623,7 +623,7 @@ def unavailable_answer(question):
 
 
 # ---------------------------------------------------------------- ตรวจคำตอบจากโมเดล
-_URL = re.compile(r"(?:https?://|www\.)[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+")
+_URL = re.compile(r"(?:https?://|www\.)[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]+", re.IGNORECASE)
 # เบอร์ไทยมี 9-10 หลัก: ไม่จับวันที่ (01.05.2569) ทศนิยม (0.123) หรือเลขข้ามบรรทัด
 _PHONE = re.compile(r"(?<![\d.])(?:\+66(?:[-.]|[^\S\n])?|0(?!\.))(?:(?:[-.]|[^\S\n])?\d){8,9}(?!\d)")
 _EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
@@ -638,11 +638,18 @@ def _digits(text):
     return re.sub(r"\D", "", text)
 
 
+def _url_key(url):
+    """เทียบลิงก์: scheme กับชื่อโฮสต์ไม่สนตัวพิมพ์ ส่วน path/query ต้องตรง"""
+    url = url.rstrip("/.,)]")
+    head = re.match(r"(?i)(?:https?://)?[^/?#]*", url).group(0)
+    return head.lower() + url[len(head):]
+
+
 def verify_answer(text, evidence, hit_count):
     """ตัดลิงก์ เบอร์ อีเมล และเลขอ้างอิงที่โมเดลสร้างเอง; evidence = ข้อความหลักฐาน+ข้อเท็จจริงที่ตรวจแล้ว"""
     text = strip_invisible(text)  # กัน escape sequence ของเทอร์มินัลจากโมเดล/หน้าเว็บ
     evidence = (evidence or "").translate(_THAI_DIGITS)
-    urls = {u.rstrip("/.,)]") for u in _URL.findall(evidence)}
+    urls = {_url_key(u) for u in _URL.findall(evidence)}
     emails = {e.lower().rstrip(".") for e in _EMAIL.findall(evidence)}
     phones = {_digits(p) for p in _PHONE.findall(evidence)}
     removed = []
@@ -653,7 +660,7 @@ def verify_answer(text, evidence, hit_count):
         removed.append(value)
         return REMOVED
 
-    text = _URL.sub(lambda m: keep(m.group(0).rstrip("/.,)]") in urls, m.group(0)), text)
+    text = _URL.sub(lambda m: keep(_url_key(m.group(0)) in urls, m.group(0)), text)
     text = _EMAIL.sub(lambda m: keep(m.group(0).lower().rstrip(".") in emails, m.group(0)), text)
     # ค้นบนสำเนาเลขอารบิก (ความยาวเท่าเดิม) แล้วตัดตำแหน่งเดียวกันในข้อความจริง
     for m in reversed(list(_PHONE.finditer(text.translate(_THAI_DIGITS)))):
