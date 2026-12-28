@@ -1,10 +1,10 @@
 # STATE
 
-- อัปเดต: 2026-12-28 โดย Claude (รอบ 6 จากรายงานโมเดลจริง)
+- อัปเดต: 2026-12-28 โดย Agent 2 (ตรวจรอบ 5–6, T11)
 - รอบที่ 6 ปิดแล้ว ออกเป็น `v9` (`main` = `v9` ยกเว้น README)
 - Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 2** — ตรวจและแก้งานรอบ 5–6 ตาม `TASKS.md` (เจ้าของสั่ง 2026-12-28) แล้วส่งต่อ Agent 3
-- Quality gate: unittest 259 · eval 44/44 · knowledge ตรงกัน
+- คิวถัดไป: **Agent 3** — ตรวจ branch `claude/agent2-review-cycle6` (T11)
+- Quality gate: unittest 267 · eval 44/44 · knowledge ตรงกัน
 - วัดกับโมเดลจริงแล้วครั้งแรก (`docs/REAL_MODEL_RESULTS.md`); ยังไม่เคยวัด: crawl เว็บจริง
 
 ## การตัดสินใจ
