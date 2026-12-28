@@ -149,3 +149,10 @@
 - ตรวจ `file/IT/`: โฟลเดอร์ 403 ทุก UA, หน้าแรกมี PDF 9 ฉบับ 8/9 ใช้ได้, `สำรองข้อมูล.pdf` เป็นหน้า error → ticket A4-T6
 - เสนอชุดคำถาม RAG ใหม่ 12 ข้อ (`docs/UNSEEN_RAG_QUESTIONS_2026-12-28.md`, ตรวจเส้นทางออฟไลน์แล้ว) → ticket A4-T7
 - อัปเดต `docs/GAP_REGISTER.md` และ `.multiagent/AGENT4_REPORT.md` เป็น v9
+
+## 2026-12-28 — Agent 4 (v0) หลัง v10
+- rebase `v0/agent4-gap-register` บน `main` `2e965a1`; quality gate v10: unittest 269 · eval 44/44 · knowledge ตรงกัน
+- ตรวจซ้ำออฟไลน์: ชุดคำถามใหม่ 12 ข้อยังได้เส้นทางเดิม (1–4 ตอบตรง/ข้อเท็จจริง, 5–12 ผ่าน RAG)
+- ตรวจซ้ำ `file/IT/`: ยัง 403 และ `สำรองข้อมูล.pdf` ยังเป็นหน้า error → A4-T6 ยังเปิด
+- ticket ใหม่ A4-T8: "RMS กับ ศธ.02 ใช้รหัสเดียวกันไหม" ยังไปทาง RAG และไม่มีข้อมูลบัญชีร่วมในคลังความรู้ — เสี่ยงโมเดลเดา
+- อัปเดต `docs/GAP_REGISTER.md`, `docs/UNSEEN_RAG_QUESTIONS_2026-12-28.md` (บันทึกการตรวจซ้ำ) และ `.multiagent/AGENT4_REPORT.md` เป็น v10
