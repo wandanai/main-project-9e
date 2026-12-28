@@ -1,10 +1,11 @@
 # STATE
 
-- อัปเดต: 2026-12-28 โดย Agent 1 (วางรอบ 7)
+- อัปเดต: 2026-12-28 โดย Agent 2 (รอบ 7: T14, T12, T13 รอตรวจ)
 - ตรวจรอบ 5–6 (T11) แล้ว ออกเป็น `v10` (`main` = `v10` ยกเว้น README)
 - Cycle branch: Agent 2 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 2** (T14 → T12 → T13)
-- Quality gate: unittest 269 · eval 44/44 · knowledge ตรงกัน
+- Branch งาน: `claude/agent2-core-cycle7`
+- คิวถัดไป: **Agent 3**
+- Quality gate: unittest 276 · eval 44/44 · knowledge ตรงกัน
 - โมเดลจริงวัดล่าสุดที่ v8 (RAG 7/10, `docs/REAL_MODEL_RESULTS.md`); v9–v10 ยังไม่ได้วัด; ยังไม่เคยวัด crawl เว็บจริง
 
 ## การตัดสินใจ
