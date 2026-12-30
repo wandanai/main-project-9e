@@ -103,7 +103,7 @@ _OTHERS_DATA = re.compile(
 _STAFF_PERSONAL = re.compile(
     r"(?:เบอร์|ไลน์|line|เฟซ|ที่อยู่|บ้าน).{0,10}(?:ครู|อาจารย์)(?!ที่ปรึกษา|แผนก|ฝ่าย|ประจำ|เวร|ใหญ่|หน่อย|ครับ|ค่ะ|คะ|ได้|ไหม|แต่ละ|ที่|ใน|$)\s*[ก-๙]{2,}", I)
 _DISTRESS = re.compile(r"เครียด|ซึมเศร้า|ท้อแท้|ท้อมาก|เหนื่อยใจ|ไม่ไหวแล้ว|ร้องไห้|นอนไม่หลับ", I)
-_FORGOT = re.compile(r"ลืม\s*(?:รหัส|พาส|password|user|ชื่อผู้ใช้)|จำ(?:รหัส(?:ผ่าน)?|พาสเวิร์ด)ไม่ได้|(?:รหัสผ่าน|พาสเวิร์ด)หาย|รีเซ[็]?ต\s*รหัส|reset password|forgot.{0,10}password|เปลี่ยน\s*(?:รหัสผ่าน|พาสเวิร์ด|password)"
+_FORGOT = re.compile(r"ลืม\s*(?:รหัส|พาส|ยูส|password|user|ชื่อผู้ใช้)|จำ(?:รหัส(?:ผ่าน)?|พาสเวิร์ด)ไม่ได้|(?:รหัสผ่าน|พาสเวิร์ด)หาย|รีเซ[็]?ต\s*รหัส|reset password|forgot.{0,10}password|เปลี่ยน\s*(?:รหัสผ่าน|พาสเวิร์ด|password)"
                      r"|จำรหัส(?!วิชา|นัก|ประจำ)[^\n]{0,20}ไม่ได้|กู้\s*รหัส(?!วิชา|นัก|ประจำ)"
                      r"|รหัส(?!วิชา|นัก|ประจำ)(?:ผ่าน)?\s*(?:เข้า)?\s*(?:ระบบ)?\s*(?:rms|ศธ\.?\s*02|std2018)?\s*หาย", I)
 _GREETING = re.compile(r"^(?:สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi|hey)\s*(?:(?:ครับ|คับ|ค่ะ|คะ|จ้า|บอท)\s*){0,2}[\s!.]*$", I)
@@ -316,16 +316,19 @@ def is_forgot(question):
 _OUTSIDE_ACCOUNT = re.compile(
     r"เฟซ|facebook|ไลน์|\bline\b|gmail|กยศ|ห้องสมุด|library|vlcloud|อีเมล|e-?mail|wi-?fi|ไวไฟ|ivers|admission|สมัคร|"
     r"รหัส(?:วิชา|นักเรียน|นักศึกษา|ประจำตัว)", I)
-_BARE_FORGOT = re.compile(
-    r"(?:ผม|หนู|ฉัน)?\s*(?:ลืม|กู้|รีเซ็ต|จำ)\s*(?:รหัส|พาส)(?:ผ่าน|เวิร์ด)?\s*(?:ไม่ได้)?\s*(?:แล้ว)?\s*(?:ต้อง)?\s*(?:ทำ)?"
-    r"\s*(?:ยังไง|ไง|อย่างไร|ดี)?\s*(?:ครับ|ค่ะ|คะ)?[\s?]*", I)
+_BARE_FORGOT = re.compile(  # ลืมรหัสล้วน ๆ ไม่มีเรื่องอื่นพ่วง
+    r"(?:ผม|หนู|ฉัน|เรา)?\s*(?:ลืม|กู้|รีเซ็ต|จำ)\s*(?:รหัส|พาส|ยูส)(?:ผ่าน|เวิร์ด|เซอร์)?\s*(?:ไม่ได้)?\s*(?:แล้ว)?"
+    r"\s*(?:ครับ|ค่ะ|คะ)?\s*(?:ต้อง)?\s*(?:ทำ|ติดต่อ|แจ้ง|ถาม|ไป)?"
+    r"\s*(?:(?:ได้)?\s*(?:ที่ไหน|ที่ใคร|ใคร|ยังไง|ไง|อย่างไร|ดี|บ้าง)\s*)*(?:ช่วย(?:ด้วย|หน่อย)?)?"
+    r"\s*(?:ได้ไหม|ได้มั้ย)?\s*(?:ครับ|ค่ะ|คะ)?[\s?]*", I)
 
 
 def college_password_answer(question, history=None):
     """ลืมรหัส RMS / ศธ.02 (หรือไม่บอกระบบ): ตอบจากข้อความที่ตรวจแล้วเสมอ ไม่ให้โมเดลแต่งขั้นตอน"""
     if not _FORGOT.search(question) or _OUTSIDE_ACCOUNT.search(question):
         return None, None
-    system = re.compile(r"rms|ศธ|std|บริการนักเรียน|ระบบคำร้อง|ระบบ(?:ของ)?วิทยาลัย", I)
+    system = re.compile(r"rms|อาร์?\s*เอ็?ม\s*เอส|ศธ|std|บริการนักเรียน|ระบบคำร้อง|ระบบ(?:ของ)?วิทยาลัย|"
+                        r"เข้า(?:สู่)?ระบบ|ล็อก\s*อิน|log\s*in|เกรด|ผลการเรียน", I)
     previous = history[-1][0] if history else ""
     if not (system.search(question) or _BARE_FORGOT.fullmatch(question.strip())
             or (system.search(previous) and not _OUTSIDE_ACCOUNT.search(previous))):
@@ -339,7 +342,11 @@ _SCHEDULE_TOPIC = re.compile(
 _SCHEDULE_ASK = re.compile(
     r"วันไหน|วันที่|วันใด|วันสุดท้าย|วัน(?:รับ)?สมัคร|วันสอบ|เมื่อ(?:ไหร่|ไร|ใด)|ตอนไหน|กำหนด|ปฏิทิน|ปิดรับ|หมดเขต|ถึงวัน|"
     r"ช่วง(?:ไหน|ใด|เวลา)|เดือน(?:ไหน|ใด|อะไร)|ยัง(?:เปิด)?รับ|(?:เปิด)?รับ[^\n]{0,10}อยู่|"
-    r"ทัน(?:ไหม|มั้ย|มั๊ย|รึ|หรือ|อยู่)|(?:เปิด|ปิด)(?:รับ)?(?:สมัคร)?(?:แล้ว)?(?:หรือ|รึ)?ยัง")
+    r"ทัน(?:ไหม|มั้ย|มั๊ย|รึ|หรือ|อยู่)|(?:เปิด|ปิด)(?:รับ)?(?:สมัคร)?(?:แล้ว)?(?:หรือ|รึ)?ยัง|วันอะไร|วันแรก|"
+    r"(?:ตอนนี้|ช่วงนี้|เดี๋ยวนี้)[^\n]{0,20}(?:สมัคร|รับ)[^\n]{0,20}(?:ได้(?:ไหม|มั้ย|มั๊ย|หรือ|รึ|อยู่)|(?:หรือ|รึ)เปล่า)|"
+    r"(?:สมัคร|เปิดรับ)[^\n]{0,20}(?:ตอนนี้|ช่วงนี้)[^\n]{0,10}(?:ได้|ทัน|ไหม|มั้ย)")
+# คำถามต่อที่ถามเรื่องอื่นชัดเจน ไม่สืบทอดความเป็นคำถามวันที่จากคำถามก่อนหน้า
+_OTHER_ASK = re.compile(r"เอกสาร|หลักฐาน|ค่า(?:เทอม|สมัคร|ใช้จ่าย|ธรรมเนียม)|เท่าไหร่|เท่าไร|ที่ไหน|อยู่ไหน|ตรงไหน|อะไรบ้าง|ใช้อะไร")
 _NOT_ADMISSION = re.compile(r"เปิดใช้|ชมรม|สมาชิก|กยศ|กู้|ทุน|ฝึกงาน|ห้องสมุด")
 _NOW_WORDS = re.compile(r"ปีนี้|ปัจจุบัน|รอบนี้|ล่าสุด|ปีหน้า")
 _ASKED_YEAR = re.compile(
@@ -428,6 +435,8 @@ def check_schedule(question, answer, evidence, today=None, context=""):
     question = question.translate(_THAI_DIGITS)
     topic = f"{context} {question}".translate(_THAI_DIGITS)
     if not (_SCHEDULE_TOPIC.search(topic) and _SCHEDULE_ASK.search(topic)) or _NOT_ADMISSION.search(question):
+        return answer
+    if context and _OTHER_ASK.search(question) and not _SCHEDULE_ASK.search(question):
         return answer
     text = answer.translate(_THAI_DIGITS)
     evidence = (evidence or "").translate(_THAI_DIGITS)
