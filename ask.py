@@ -605,6 +605,10 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
     if urgent:
         yield from block(urgent, urgent_kind)
         return
+    urgent, urgent_kind = guard.emergency_followup(history, question)
+    if urgent:
+        yield from block(urgent, urgent_kind)
+        return
 
     plain, plain_kind = guard.non_school_answer(question)
     if plain and not guard.safety_followup(history, question)[0]:

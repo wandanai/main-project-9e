@@ -159,6 +159,8 @@ def build_report(cfg, index, rc, evaluation, version, retrieval, rows, error, re
     ]
     if not web:
         lines.append("- หมายเหตุ: ดัชนีไม่มีหน้าเว็บ (ยังไม่ได้ crawl) ตัวเลขนี้วัดจาก knowledge/ อย่างเดียว")
+        lines.append("- ถ้าต้องการวัดรวมหน้าเว็บ (ต้องมี config.json) ให้รันตามลำดับ: "
+                     "py crawl.py run → py crawl.py clean → py index.py → py report.py")
     lines += ["", "## การค้นคืน", ""]
     if retrieval is None:
         lines.append("วัดไม่สำเร็จ: " + scrub(error or "", rc))

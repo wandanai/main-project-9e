@@ -159,6 +159,9 @@ def redact_sensitive_text(text):
         r"\s*(?:(?:คือ|is|[:=])\s*|เป็น\s*(?=[A-Za-z0-9!@#$%^&*_\-]{3,})|\s+"
         rf"(?!{system})(?=[A-Za-z0-9!@#$%^&*_\-]{{3,}})))([^\s,;]+)", re.IGNORECASE
     )
+    comma_re = re.compile(  # "password wifi,abc123" : ค่าหลังจุลภาคที่มีตัวเลขปนคือค่ารหัส
+        rf"((?:รหัสผ่าน|password|passwd|พาสเวิร์ด)(?:\s*ของ)?\s*(?:เข้า)?(?:\s*ระบบ)?\s*{system}\s*,\s*)"
+        r"((?=[A-Za-z!@#$%^&*_\-]*\d)[A-Za-z0-9!@#$%^&*_\-]{4,})", re.IGNORECASE)
     mobile_re = re.compile(r"(?<!\d)(?:\+66[-.\s]?|[0๐])[689๖๘๙]\d[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)")
     student_id_re = re.compile(r"(?<![\d./=_-])\d{10,11}(?![\d./_-])")
     secret_query_re = re.compile(r"([?&](?:token|session|auth|password|passwd|csrf|secret|ticket|code|email|username|student|phone|national.?id)=[^&#\s]+)", re.IGNORECASE)
@@ -170,6 +173,7 @@ def redact_sensitive_text(text):
     for line in text.splitlines():
         line = credential_re.sub(r"\1[ปกปิด]", line)
         line = own_code_re.sub(r"\1[ปกปิด]", line)
+        line = comma_re.sub(r"\1[ปกปิด]", line)
         line = secret_query_re.sub(lambda match: match.group(0).split("=", 1)[0] + "=[ปกปิด]", line)
         line = id_re.sub("[เลขระบุตัวบุคคล]", line)
         line = mobile_re.sub("[เบอร์ส่วนตัว]", line)

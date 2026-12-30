@@ -10,7 +10,13 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]  # เครื่องเจ้าของเป็น Windows
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8  # คอนโซลของ runner Windows พิมพ์ภาษาไทยไม่ได้ตามค่าเริ่มต้น
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
