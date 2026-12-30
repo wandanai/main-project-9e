@@ -43,5 +43,43 @@ class ScheduleCheckScope(unittest.TestCase):
         self.assertEqual(guard.check_schedule(q, answer, answer, TODAY), answer)
 
 
+class SecondReview(unittest.TestCase):
+    """สำนวนจากการตรวจซ้ำรอบที่สอง"""
+
+    def test_casual_and_polite_forgot_wordings(self):
+        for q in ("ลืมรหัสผ่านทำไงคับ", "ลืมรหัสอ่ะ ทำไง", "จำรหัสผ่านไม่ได้อะ", "ขอรีเซ็ตรหัสผ่านหน่อยครับ",
+                  "อาจารย์ครับ ผมลืมรหัสผ่าน", "ลืมรหัสผ่านต้องไปหาใคร", "ลืมรหัสเข้าเว็บวิทยาลัย", "รหัสผ่านหาย ทำไงดี",
+                  "ลืมรหัสผ่านติดต่อแผนกไหน", "สวัสดีครับ ลืมรหัสผ่านครับ", "ลืมรหัส ศธ.02 ออนไลน์",
+                  "ลืมรหัสเข้าระบบออนไลน์ของวิทยาลัย", "ลืมรหัส ต้องทำอะไรบ้าง"):
+            self.assertEqual(guard.college_password_answer(q)[1], "forgot-password", q)
+
+    def test_other_services_do_not_get_the_college_answer(self):
+        for q in ("ลืมรหัสล็อกอินไอจี", "ลืมรหัสเข้าระบบเกม", "ลืมรหัสล็อกอินแอปธนาคาร", "ลืมรหัส login Microsoft Teams",
+                  "ลืมรหัสเข้าสู่ระบบ Google Classroom", "ลืมรหัสเข้าระบบแอปเป๋าตัง", "ลืมรหัสเข้าระบบ TCAS",
+                  "ลืมรหัสมือถือ", "ลืมรหัสบัตร", "ลืมรหัสเครื่องคอม", "ลืมรหัสซิม"):
+            self.assertIsNone(guard.college_password_answer(q)[0], q)
+
+    def test_online_is_not_read_as_line(self):
+        for previous in ("เช็กผลการเรียนออนไลน์ยังไง", "สมัครเรียนออนไลน์ยังไง"):
+            text, _ = guard.college_password_answer("ลืมรหัสทำไง", [(previous, "ตอบ")])
+            self.assertNotIn("บริการภายนอก", text, previous)
+
+    def test_can_one_still_apply(self):
+        for q in ("ยังสมัครได้ไหม", "สมัครเรียนได้อยู่ไหมครับ", "ตอนนี้สมัครเรียนได้ยัง", "หมดเวลาสมัครหรือยัง",
+                  "สมัครได้ยัง", "เปิดให้สมัครหรือยัง", "ตอนนี้สมัครเรียนได้ปะ", "ตอนนี้สมัคร ปวส. ได้ไหม"):
+            out = guard.check_schedule(q, "ได้ครับ 1 ธันวาคม 2565 - 15 มกราคม 2566", OLD, TODAY)
+            self.assertIn("ยืนยันไม่ได้", out, q)
+
+    def test_qualification_and_how_to_questions_are_kept(self):
+        answer = "ได้ครับ หลักสูตร ปวส. พุทธศักราช 2567 รับผู้จบ ม.6 [1]"
+        for q in ("ตอนนี้สมัคร ปวส. ใช้วุฒิ ม.6 ได้ไหม", "ตอนนี้รับผู้จบ ม.6 เข้า ปวส. ได้หรือเปล่า", "สมัครได้ยังไง"):
+            self.assertEqual(guard.check_schedule(q, answer, answer, TODAY), answer, q)
+
+    def test_follow_up_about_rounds_is_checked(self):
+        for q in ("แล้วมีรอบอะไรบ้าง", "แล้ว ปวส. มีกี่รอบ อะไรบ้าง"):
+            out = guard.check_schedule(q, "1 ธันวาคม 2565 - 15 มกราคม 2566", OLD, TODAY, context=f"สมัครเรียนเปิดวันไหน {q}")
+            self.assertIn("ยืนยันไม่ได้", out, q)
+
+
 if __name__ == "__main__":
     unittest.main()
