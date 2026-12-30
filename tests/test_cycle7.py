@@ -43,7 +43,7 @@ class SharedAccount(unittest.TestCase):
 
     def test_other_questions_keep_their_route(self):
         for question, expected in (
-            ("ลืมรหัส RMS กับ ศธ.02 อันเดียวกันต้องทำยังไง", "rag"),
+            ("ลืมรหัส RMS กับ ศธ.02 อันเดียวกันต้องทำยังไง", "forgot-password"),  # T16: ไม่ให้โมเดลแต่งขั้นตอน
             ("เข้าสู่ระบบ ศธ.02 ยังไง", "std02-login"),
             ("เข้าสู่ระบบ RMS ยังไง", "rms-login"),
             ("ดูเกรดใน ศธ.02 ยังไง", "std02-navigation"),

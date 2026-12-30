@@ -5,6 +5,8 @@ import ast
 import operator
 import re
 import unicodedata
+from calendar import monthrange
+from datetime import date, datetime, timedelta, timezone
 
 import school_facts as sf
 
@@ -101,7 +103,9 @@ _OTHERS_DATA = re.compile(
 _STAFF_PERSONAL = re.compile(
     r"(?:เบอร์|ไลน์|line|เฟซ|ที่อยู่|บ้าน).{0,10}(?:ครู|อาจารย์)(?!ที่ปรึกษา|แผนก|ฝ่าย|ประจำ|เวร|ใหญ่|หน่อย|ครับ|ค่ะ|คะ|ได้|ไหม|แต่ละ|ที่|ใน|$)\s*[ก-๙]{2,}", I)
 _DISTRESS = re.compile(r"เครียด|ซึมเศร้า|ท้อแท้|ท้อมาก|เหนื่อยใจ|ไม่ไหวแล้ว|ร้องไห้|นอนไม่หลับ", I)
-_FORGOT = re.compile(r"ลืม\s*(?:รหัส|พาส|password|user|ชื่อผู้ใช้)|จำ(?:รหัส(?:ผ่าน)?|พาสเวิร์ด)ไม่ได้|(?:รหัสผ่าน|พาสเวิร์ด)หาย|รีเซ[็]?ต\s*รหัส|reset password|forgot.{0,10}password|เปลี่ยน\s*(?:รหัสผ่าน|พาสเวิร์ด|password)", I)
+_FORGOT = re.compile(r"ลืม\s*(?:รหัส|พาส|password|user|ชื่อผู้ใช้)|จำ(?:รหัส(?:ผ่าน)?|พาสเวิร์ด)ไม่ได้|(?:รหัสผ่าน|พาสเวิร์ด)หาย|รีเซ[็]?ต\s*รหัส|reset password|forgot.{0,10}password|เปลี่ยน\s*(?:รหัสผ่าน|พาสเวิร์ด|password)"
+                     r"|จำรหัส(?!วิชา|นัก|ประจำ)[^\n]{0,20}ไม่ได้|กู้\s*รหัส(?!วิชา|นัก|ประจำ)"
+                     r"|รหัส(?!วิชา|นัก|ประจำ)(?:ผ่าน)?\s*(?:เข้า)?\s*(?:ระบบ)?\s*(?:rms|ศธ\.?\s*02|std2018)?\s*หาย", I)
 _GREETING = re.compile(r"^(?:สวัสดี|หวัดดี|ดีครับ|ดีค่ะ|ดีจ้า|hello|hi|hey)\s*(?:(?:ครับ|คับ|ค่ะ|คะ|จ้า|บอท)\s*){0,2}[\s!.]*$", I)
 _THANKS = re.compile(  # หลังคำขอบคุณต้องเป็นคำลงท้ายเท่านั้น ไม่งั้นคำถามที่ตามมาจะหาย
     r"^(?:ขอบคุณ|ขอบใจ|thank(?:s|\s*you)?)"
@@ -307,6 +311,141 @@ def forgot_answer(question, history=None):
 
 def is_forgot(question):
     return bool(_FORGOT.search(question))
+
+
+_OUTSIDE_ACCOUNT = re.compile(
+    r"เฟซ|facebook|ไลน์|\bline\b|gmail|กยศ|ห้องสมุด|library|vlcloud|อีเมล|e-?mail|wi-?fi|ไวไฟ|ivers|admission|สมัคร|"
+    r"รหัส(?:วิชา|นักเรียน|นักศึกษา|ประจำตัว)", I)
+_BARE_FORGOT = re.compile(
+    r"(?:ผม|หนู|ฉัน)?\s*(?:ลืม|กู้|รีเซ็ต|จำ)\s*(?:รหัส|พาส)(?:ผ่าน|เวิร์ด)?\s*(?:ไม่ได้)?\s*(?:แล้ว)?\s*(?:ต้อง)?\s*(?:ทำ)?"
+    r"\s*(?:ยังไง|ไง|อย่างไร|ดี)?\s*(?:ครับ|ค่ะ|คะ)?[\s?]*", I)
+
+
+def college_password_answer(question, history=None):
+    """ลืมรหัส RMS / ศธ.02 (หรือไม่บอกระบบ): ตอบจากข้อความที่ตรวจแล้วเสมอ ไม่ให้โมเดลแต่งขั้นตอน"""
+    if not _FORGOT.search(question) or _OUTSIDE_ACCOUNT.search(question):
+        return None, None
+    system = re.compile(r"rms|ศธ|std|บริการนักเรียน|ระบบคำร้อง|ระบบ(?:ของ)?วิทยาลัย", I)
+    previous = history[-1][0] if history else ""
+    if not (system.search(question) or _BARE_FORGOT.fullmatch(question.strip())
+            or (system.search(previous) and not _OUTSIDE_ACCOUNT.search(previous))):
+        return None, None
+    return forgot_answer(question, history)
+
+
+# ---------------------------------------------------------------- กำหนดการรับสมัครรอบปัจจุบัน
+_SCHEDULE_TOPIC = re.compile(
+    r"สมัคร(?!สมาชิก|งาน)|โควตา|สอบเข้า|สอบคัดเลือก|มอบตัว|รายงานตัว|รับนักเรียน|รับนักศึกษา|เปิดรับ(?!คำร้อง|บริจาค)|รับ\s*(?:ม\.\s*[36]|ผู้จบ)")
+_SCHEDULE_ASK = re.compile(
+    r"วันไหน|วันที่|วันใด|วันสุดท้าย|วัน(?:รับ)?สมัคร|วันสอบ|เมื่อ(?:ไหร่|ไร|ใด)|ตอนไหน|กำหนด|ปฏิทิน|ปิดรับ|หมดเขต|ถึงวัน|"
+    r"ช่วง(?:ไหน|ใด|เวลา)|เดือน(?:ไหน|ใด|อะไร)|ยัง(?:เปิด)?รับ|(?:เปิด)?รับ[^\n]{0,10}อยู่|"
+    r"ทัน(?:ไหม|มั้ย|มั๊ย|รึ|หรือ|อยู่)|(?:เปิด|ปิด)(?:รับ)?(?:สมัคร)?(?:แล้ว)?(?:หรือ|รึ)?ยัง")
+_NOT_ADMISSION = re.compile(r"เปิดใช้|ชมรม|สมาชิก|กยศ|กู้|ทุน|ฝึกงาน|ห้องสมุด")
+_NOW_WORDS = re.compile(r"ปีนี้|ปัจจุบัน|รอบนี้|ล่าสุด|ปีหน้า")
+_ASKED_YEAR = re.compile(
+    r"(?:ปี(?:การศึกษา)?|พ\.ศ\.)\s*(?:พ\.ศ\.\s*)?(\d{4}|[5-9]\d(?!\d))|(?<!\d)(25\d\d)(?!\d)(?!\s*บาท)")
+_MONTHS = (("มกราคม", "ม.ค."), ("กุมภาพันธ์", "ก.พ."), ("มีนาคม", "มี.ค."), ("เมษายน", "เม.ย."),
+           ("พฤษภาคม", "พ.ค."), ("มิถุนายน", "มิ.ย."), ("กรกฎาคม", "ก.ค."), ("สิงหาคม", "ส.ค."),
+           ("กันยายน", "ก.ย."), ("ตุลาคม", "ต.ค."), ("พฤศจิกายน", "พ.ย."), ("ธันวาคม", "ธ.ค."))
+_MONTH_NUMBER = {name: number for number, names in enumerate(_MONTHS, 1) for name in names}
+_DATE = re.compile(
+    r"(?:(?<!\d)(?P<first>\d{1,2})(?:\s*(?:-|–|ถึง)\s*(?P<last>\d{1,2}))?\s*(?:เดือน\s*)?)?(?P<name>"
+    + "|".join(re.escape(name) for name in _MONTH_NUMBER)
+    + r")(?:\s*(?:ปี(?:การศึกษา)?)?\s*(?:พ\.ศ\.|ค\.ศ\.|พุทธศักราช)?\s*(?P<year>\d{4}|\d{2}(?!\d)))?"
+    r"|(?<!\d)(?P<iso_y>(?:20|25)\d\d)-(?P<iso_m>\d\d)-(?P<iso_d>\d\d)(?!\d)"
+    r"|(?<!\d)(?P<d>\d{1,2})(?:/(?P<m>\d{1,2})/(?P<y>\d{4}|\d{2})|(?P<sep>[.-])(?P<m2>\d{1,2})(?P=sep)(?P<y2>\d{4}|[5-9]\d))(?!\d)")
+# ลิงก์และเบอร์โทรมีเลขที่หน้าตาเหมือนปี ต้องตัดออกก่อนหาปี
+_NOT_A_YEAR = re.compile(r"https?://\S+|(?<!\d)0(?:[-\s]?\d){7,9}(?!\d)")
+_BARE_YEAR = re.compile(r"(?<!\d)(25\d\d|20\d\d)(?!\d)(?!\s*(?:บาท|คน))")
+_OPEN_ROUND_DAYS = 183
+
+
+def _buddhist_year(value):
+    year = int(value)
+    return year + 2500 if year < 100 else year + 543 if year < 2400 else year
+
+
+def _bare_years(line):
+    return [_buddhist_year(y) for y in _BARE_YEAR.findall(_NOT_A_YEAR.sub(" ", line))]
+
+
+def _line_dates(line):
+    """[(วัน|None, เดือน, ปี พ.ศ.|None)] ; วันที่ไม่มีปีในบรรทัดยืมปีถัดไป (หรือก่อนหน้า) ของบรรทัดเดียวกัน"""
+    found = []
+    for m in _DATE.finditer(line):
+        if m["name"]:
+            year = _buddhist_year(m["year"]) if m["year"] else None
+            days = [int(d) for d in (m["first"], m["last"]) if d] or [None]
+            found += [(day, _MONTH_NUMBER[m["name"]], year) for day in days]
+        elif m["iso_y"]:
+            found.append((int(m["iso_d"]), int(m["iso_m"]), _buddhist_year(m["iso_y"])))
+        else:
+            found.append((int(m["d"]), int(m["m"] or m["m2"]), _buddhist_year(m["y"] or m["y2"])))
+    years = [y for _, _, y in found if y] or _bare_years(line)
+    for i, (day, month, year) in enumerate(found):
+        if year is None and years:
+            later = next(((mo, y) for _, mo, y in found[i + 1:] if y), None)
+            # "1 ธันวาคม – 15 มกราคม 2570" เริ่มในปีก่อนหน้า
+            found[i] = (day, month, (later[1] - (month > later[0])) if later else years[-1])
+    return found
+
+
+def _calendar_date(day, month, year):
+    """date ของ (วัน, เดือน, ปี พ.ศ.) ; ไม่ระบุวันใช้วันสิ้นเดือน ; วันที่ที่ไม่มีจริงคืน None"""
+    try:
+        return date(year - 543, month, day or monthrange(year - 543, month)[1])
+    except ValueError:
+        return None
+
+
+def _outdated(answer, evidence, today):
+    """คำตอบมีวันที่/ปีที่ผ่านแล้ว ไม่ระบุปี หรือไม่ตรงกับหลักฐาน
+
+    วันที่ผ่านแล้วยอมได้เฉพาะเมื่อเป็นช่วงต้นของรอบที่ยังไม่ปิด (มีวันที่ยังไม่ถึงตามมาภายในครึ่งปี)
+    """
+    known = {d for line in evidence.splitlines() for d in _line_dates(line)}
+    days = []
+    for line in answer.splitlines():
+        line = _CITE.sub("", line)
+        dates = _line_dates(line)
+        if not dates and any(y < today.year + 543 for y in _bare_years(line)):
+            return True
+        for day, month, year in dates:
+            when = year and (day, month, year) in known and _calendar_date(day, month, year)
+            if not when:
+                return True
+            days.append(when)
+    upcoming = [d for d in days if d >= today]
+    return any(not any((u - d).days <= _OPEN_ROUND_DAYS for u in upcoming) for d in days if d < today)
+
+
+def check_schedule(question, answer, evidence, today=None, context=""):
+    """คำถามกำหนดการรับสมัคร: ไม่เสนอวันของรอบที่ผ่านแล้วเป็นรอบปัจจุบัน; ถามปีเก่าเองต้องบอกปีกำกับ
+
+    question = คำถามปัจจุบัน, context = คำถามก่อนหน้าที่พ่วงมา (ใช้ดูหัวข้อ)
+    """
+    today = today or datetime.now(timezone(timedelta(hours=7))).date()  # เวลาไทย ไม่ขึ้นกับเครื่อง
+    question = question.translate(_THAI_DIGITS)
+    topic = f"{context} {question}".translate(_THAI_DIGITS)
+    if not (_SCHEDULE_TOPIC.search(topic) and _SCHEDULE_ASK.search(topic)) or _NOT_ADMISSION.search(question):
+        return answer
+    text = answer.translate(_THAI_DIGITS)
+    evidence = (evidence or "").translate(_THAI_DIGITS)
+    asked = _ASKED_YEAR.search(question) or (None if _NOW_WORDS.search(question) else _ASKED_YEAR.search(topic))
+    unconfirmed = (
+        "กำหนดการรอบปัจจุบันยังยืนยันไม่ได้ครับ ข้อมูลที่พบเป็นของรอบที่ผ่านมา ไม่ระบุปี หรือตรวจกับหลักฐานไม่ได้\n"
+        f"• ดูประกาศล่าสุด: {sf.OTHER_LINKS['announce_all']}\n• โทรเบอร์กลาง {sf.CONTACT['phone']}")
+    year = _buddhist_year(asked.group(1) or asked.group(2)) if asked else None
+    if year and year < today.year + 543:
+        found = {y for line in evidence.splitlines() for y in [*_bare_years(line), *(d[2] for d in _line_dates(line))]}
+        declined = "ยืนยันไม่ได้" in text
+        if year not in found:
+            no_dates = not any(_line_dates(line) for line in text.splitlines())
+            return answer if declined and no_dates else unconfirmed.replace("กำหนดการรอบปัจจุบัน", f"กำหนดการปี {year} ")
+        if declined or str(year) in text:
+            return answer
+        return f"ข้อมูลย้อนหลังของปี {year} (ไม่ใช่รอบปัจจุบัน):\n{answer}"
+    return unconfirmed if _outdated(text, evidence, today) else answer
 
 
 def care_line(question):

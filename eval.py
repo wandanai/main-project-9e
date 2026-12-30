@@ -230,6 +230,7 @@ def run_rag_case(cfg, index, case):
         if not answer or guard.unsupported_reason(answer, question, evidence_text):
             answer = guard.cannot_confirm_text()
         answer, _ = guard.verify_answer(answer, ask.evidence_for(model_hits, cfg), len(model_hits))
+        answer = guard.check_schedule(question, answer, evidence_text)
         urls = [chunk.get("url", "") for _, chunk in model_hits]
         problems = evaluate_rag_answer(case, answer, urls)
         if empty_model:  # ข้อความปฏิเสธที่ใส่แทนต้องไม่กลบว่าโมเดลไม่ตอบ

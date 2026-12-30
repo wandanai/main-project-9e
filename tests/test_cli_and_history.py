@@ -71,7 +71,7 @@ class ConversationMemoryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, patch.object(rc, "DATA", Path(d)), patch.object(
             ask, "retrieve_hits", side_effect=fake_retrieve
         ), patch.object(ask.rc, "chat_stream", side_effect=fake_chat):
-            list(ask.answer_events(CFG, {"meta": {}}, "แล้วถ้าลืมรหัสล่ะ", history=[("ล็อกอิน RMS ยังไง", "ตอบ")]))
+            list(ask.answer_events(CFG, {"meta": {}}, "แล้วถ้าใช้บนมือถือไม่ได้ล่ะ", history=[("ล็อกอิน RMS ยังไง", "ตอบ")]))
         self.assertIn("RMS", seen["q"])
 
 

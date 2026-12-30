@@ -1,10 +1,11 @@
 # STATE
 
-- อัปเดต: 2026-12-28 โดย Agent 1 (วางรอบ 8)
+- อัปเดต: 2026-12-30 โดย Agent 2 (ทำ T15–T17 แล้ว รอ Agent 3 ตรวจ)
 - รอบ 7 (T12–T14) ตรวจผ่าน ออกเป็น `v11` (`main` = `v11` ยกเว้น README)
 - Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 2** (T15 → T16 → T17)
-- Quality gate: unittest 276 · eval 44/44 · knowledge ตรงกัน
+- งานรอบ 8 อยู่ใน branch `claude/agent2-core-cycle8` (PR ไป `main`, ยังไม่ merge)
+- คิวถัดไป: **Agent 3** (ตรวจ T15–T17 ตาม `HANDOFF.md`)
+- Quality gate บน branch รอบ 8: unittest 292 · eval 44/44 · knowledge ตรงกัน
 - โมเดลจริงวัดล่าสุดที่ v11: ชุดใหม่ 4/4 ตอบตรง, 6/8 เรียกโมเดล (`docs/REAL_MODEL_RESULTS.md`); ยังไม่เคยวัด crawl บนโค้ดปัจจุบัน
 
 ## การตัดสินใจ

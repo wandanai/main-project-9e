@@ -618,6 +618,10 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
     routed = guard.prepare_question(question)
     care = guard.care_line(full_question)
     forgot = guard.is_forgot(question)
+    text, kind = guard.college_password_answer(routed or question, history)
+    if text:
+        yield from block(text + care, kind)
+        return
     if not forgot:  # ลืมรหัส ต้องไม่ถูกตอบด้วยขั้นตอนเมนู
         for answer_fn in (lambda q: assist.answer(q, history), guard.unavailable_answer, guard.quick_answer, direct_navigation_answer,
                           lambda q: sf.school_fact_answer(q, include_pointers=False)):
@@ -724,6 +728,8 @@ def answer_events(cfg, index, question, show=False, history=None, log_enabled=Tr
         text = ""
     if text:  # ตรวจทั้งคำตอบก่อนแสดง เพื่อไม่ให้ลิงก์/เบอร์ที่โมเดลแต่งหลุดถึงผู้ใช้
         text, removed = guard.verify_answer(text, evidence_for(model_hits, cfg), len(model_hits))
+        text = guard.check_schedule(question, text, "\n".join(c.get("text", "") for _, c in model_hits),
+                                    context="" if search_question == question else search_question)
         yield "text", text
         if removed and show:
             yield "debug", f"ตัดข้อมูลที่ไม่มีในหลักฐาน: {removed}"
