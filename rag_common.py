@@ -161,7 +161,7 @@ def redact_sensitive_text(text):
     )
     comma_re = re.compile(  # "password wifi,abc123" : ค่าหลังจุลภาคที่มีตัวเลขปนคือค่ารหัส
         rf"((?:รหัสผ่าน|password|passwd|พาสเวิร์ด)(?:\s*ของ)?\s*(?:เข้า)?(?:\s*ระบบ)?\s*{system}\s*,\s*)"
-        r"((?=[A-Za-z!@#$%^&*_\-]*\d)[A-Za-z0-9!@#$%^&*_\-]{4,})", re.IGNORECASE)
+        rf"(?!{system})((?=[A-Za-z!@#$%^&*_\-]*\d)[A-Za-z0-9!@#$%^&*_\-]{{4,}})", re.IGNORECASE)
     mobile_re = re.compile(r"(?<!\d)(?:\+66[-.\s]?|[0๐])[689๖๘๙]\d[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)")
     student_id_re = re.compile(r"(?<![\d./=_-])\d{10,11}(?![\d./_-])")
     secret_query_re = re.compile(r"([?&](?:token|session|auth|password|passwd|csrf|secret|ticket|code|email|username|student|phone|national.?id)=[^&#\s]+)", re.IGNORECASE)

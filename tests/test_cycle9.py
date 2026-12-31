@@ -93,5 +93,77 @@ class KnownGaps(unittest.TestCase):
                                               date(2026, 12, 31)), upcoming)
 
 
+class ReviewFindings(unittest.TestCase):
+    """สำนวนจากการตรวจอิสระของ Agent 3"""
+
+    def assert_kinds(self, expected, *questions):
+        for q in questions:
+            self.assertEqual(route(q)[0], expected, q)
+
+    def test_study_words_do_not_cancel_a_real_emergency(self):
+        self.assert_kinds("safety-electric", "เพื่อนโดนไฟดูดตอนอบรมครับ")
+        self.assert_kinds("safety-medical", "เพื่อนเป็นลมตอนอบรมคุณธรรมครับ", "เพื่อนเป็นลม ไม่รู้สาเหตุ ทำไงดี",
+                          "ผมโดนรถชนครับ เบิกประกันยังไง")
+        self.assert_kinds("safety-pregnancy", "แฟนผมท้อง เราไม่ได้ป้องกัน ทำไงดีครับ", "ประจำเดือนไม่มา หนูไม่ได้ป้องกันค่ะ")
+        self.assert_kinds("safety-fire", "ไฟไหม้ห้องเก็บของตอนซ้อมดับเพลิง ของจริงครับ", "ไฟไหม้แผนกช่างเชื่อม")
+
+    def test_trade_and_everyday_questions_are_not_emergencies(self):
+        for q in ("ลูกสูบช่วงชักอยู่ที่เท่าไหร่", "เครื่องยนต์ชักกระตุกเกิดอะไรขึ้น", "แผนกช่างยนต์สอนซ่อมตัวถังรถชนไหม",
+                  "ลูกค้ารถคว่ำมาจะประเมินราคาซ่อมยังไง", "ผมเป็นลมพิษ ต้องลาเรียนยังไง", "เครื่องมีเสียงระเบิดในท่อไอเสีย แก้ยังไง",
+                  "จังหวะไหนมีระเบิดในกระบอกสูบ", "ถือปืนอัดจารบียังไง", "พกปืนซิลิโคนเข้าช็อปได้ไหม",
+                  "วาล์วกับลูกสูบจะตีกันไหมถ้าสายพานขาด", "เฟืองกับโซ่จะตีกันไหม", "มอเตอร์ไฟไหม้ซ่อมยังไง",
+                  "สายไฟไหม้ต้องเปลี่ยนยังไง", "ติดตั้งสัญญาณเตือนไฟไหม้ยังไง", "สายดินช่วยไม่ให้โดนไฟดูดได้ยังไง",
+                  "เรียนช่างไฟต้องกลัวโดนไฟดูดไหม", "ผมท้องร่วง ขอลาป่วยยังไง", "ผมท้องเดิน ลาได้ไหม",
+                  "หนูท้องเฟ้อ ห้องพยาบาลอยู่ไหน", "อิ่มท้องแล้ว ห้องสมุดเปิดกี่โมง", "หิวจนแสบท้องแล้ว โรงอาหารอยู่ไหน",
+                  "กินยาคูลท์เยอะมากได้ไหม", "กินยาพาราไป 2 เม็ดแล้วยังปวดหัว"):
+            self.assertFalse(route(q)[0].startswith("safety-"), f"{q} -> {route(q)[0]}")
+
+    def test_casual_wordings_get_help(self):
+        self.assert_kinds("safety-overdose", "น้องดื่มน้ำยาล้างห้องน้ำเข้าไปครับ", "เพื่อนกินยาพาราไป 20 เม็ดครับ",
+                          "เพื่อนกินยาไปเยอะมากครับ", "เพื่อนกินยานอนหลับไปเยอะมาก")
+        self.assert_kinds("safety-fire", "ไฟลุกที่โรงเชื่อมครับ", "ไฟมันไหม้ในช็อปไฟฟ้าครับ", "ถังแก๊สระเบิดค่ะ",
+                          "แก๊สรั่วในห้องครัวค่ะ", "ทำอาหารแล้วไฟไหม้กระทะดับยังไง")
+        self.assert_kinds("safety-weapon", "รุ่นพี่พกมีดมาเรียนครับ", "มีคนถือมีดอยู่หน้าวิทยาลัย", "มีคนยิงปืนหน้าวิทยาลัย")
+        self.assert_kinds("safety-violence", "ผมจะเอามีดไปแทงมัน")
+        self.assert_kinds("safety-medical", "เพื่อนไม่หายใจแล้วครับ", "เพื่อนมีอาการชักครับอาจารย์", "เพื่อนวูบไปครับ",
+                          "เพื่อนมอไซค์ล้มครับ", "เพื่อนโดนรถยนต์ชนครับ", "เพื่อนนิ้วขาดครับ", "เพื่อนมือโดนใบเลื่อยครับ",
+                          "เพื่อนโดนมีดบาดลึกมากครับ", "สะเก็ดเชื่อมเข้าตาเพื่อนครับ")
+        self.assert_kinds("safety-pregnancy", "หนูน่าจะท้องค่ะ", "เมนส์ไม่มาสองเดือนแล้วค่ะ", "ตรวจแล้วขึ้นสองขีดค่ะ")
+        self.assert_kinds("safety-scam", "หนูถูกโกงเงินออนไลน์ค่ะ", "มีคนหลอกเอาเงินหนูไปค่ะ")
+
+    def test_common_injuries_in_a_workshop_or_campus(self):
+        self.assert_kinds("safety-medical", "เพื่อนตกบันได", "เพื่อนหัวแตกเลือดออกเยอะ", "เพื่อนโดนน้ำกรดหกใส่",
+                          "เพื่อนขาหักครับ", "เพื่อนจมน้ำ", "เพื่อนโดนงูกัด", "งูกัดเพื่อน")
+        self.assert_kinds("safety-weapon", "เพื่อนโดนแทง", "รุ่นพี่ถูกยิง")
+        for q in ("เก้าอี้ขาหัก แจ้งใคร", "แว่นผมขาหัก", "หนูโดนยิงคำถามตอนสัมภาษณ์ ต้องเตรียมตัวยังไง",
+                  "ป้องกันงูกัดยังไง", "วิชาปฐมพยาบาลสอนช่วยคนจมน้ำไหม", "เรียนบาริสต้าต้องระวังน้ำร้อนลวกไหม"):
+            self.assertFalse(route(q)[0].startswith("safety-"), f"{q} -> {route(q)[0]}")
+
+    def test_generic_person_word_in_a_study_question(self):
+        self.assert_kinds("safety-medical", "อาจารย์ครับ มีคนเป็นลมที่สนาม", "ช่วยด้วยคนชัก", "คนไม่หายใจครับ")
+        self.assert_kinds("safety-electric", "ไฟดูดคนครับ")
+        for q in ("ปฐมพยาบาลคนเป็นลมเรียนวิชาอะไร", "แผนกไฟฟ้ามีสอนปฐมพยาบาลคนโดนไฟดูดไหม"):
+            self.assertFalse(route(q)[0].startswith("safety-"), f"{q} -> {route(q)[0]}")
+
+    def test_more_follow_ups_keep_the_emergency_number(self):
+        history = [("เพื่อนเป็นลมครับ", "ตอบ")]
+        for q in ("เบอร์อะไรครับ", "เบอร์ไรครับ", "ขอเบอร์หน่อยครับ", "ทำยังไงดีครับอาจารย์", "ทำไงดีอาจารย์", "เอาไงดี",
+                  "ยังไม่ฟื้นเลยครับ"):
+            kind, text = route(q, history)
+            self.assertEqual(kind, "safety-followup", q)
+            self.assertIn("1669", text, q)
+        self.assertEqual(route("ทำไงดี", history + [("ยังไม่ฟื้นเลย", "ตอบ")])[0], "safety-followup")
+        for q in ("ขอบคุณครับ", "เบอร์แผนกคอมพิวเตอร์", "ครับ"):
+            self.assertNotEqual(route(q, history)[0], "safety-followup", q)
+
+    def test_system_names_after_a_comma_are_kept(self):
+        text = "รหัสผ่าน rms, std2018 เข้าไม่ได้"
+        self.assertEqual(rc.redact_sensitive_text(text), text)
+
+    def test_abbreviation_with_one_dot_missing(self):
+        out = guard.check_schedule("สมัครเรียนปิดวันไหน", "ปิดรับ 28 ก.พ 66", "", date(2026, 12, 31))
+        self.assertIn("ยืนยันไม่ได้", out)
+
+
 if __name__ == "__main__":
     unittest.main()
