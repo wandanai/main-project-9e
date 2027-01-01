@@ -1,9 +1,9 @@
 # STATE
 
-- อัปเดต: 2027-01-01 โดย Agent 3 (ออกรอบ 9)
+- อัปเดต: 2027-01-01 โดย Agent 1 (วางรอบ 10)
 - รอบ 9 (T18–T20, PR #27) ตรวจผ่านหลังแก้เพิ่มสามรอบ ออกเป็น `v13` (`main` = `v13` ยกเว้น README)
 - Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 1** (วางรอบ 10)
+- คิวถัดไป: **Agent 2** (T21–T23)
 - Quality gate: unittest 325 · eval 44/44 · knowledge ตรงกัน · CI ubuntu + windows
 - โมเดลจริงวัดล่าสุดที่ v11: ชุดใหม่ 4/4 ตอบตรง, 6/8 เรียกโมเดล (`docs/REAL_MODEL_RESULTS.md`); ยังไม่เคยวัด crawl บนโค้ดปัจจุบัน
 
@@ -16,5 +16,5 @@
 2. เบอร์มือถือใดบนเว็บวิทยาลัยที่ควรเก็บ ไม่ปกปิด
 3. ผู้รับผิดชอบข้อมูล (`OWNER` ใน `school_facts.py`)
 4. ลบ branch ทดสอบ `claude/push-*`, `v0/test-push`
-5. รัน `py index.py` และ `py report.py` ด้วย v12 โดยมี `config.json` (crawl เว็บ)
+5. รัน `py index.py` และ `py report.py` ด้วย v13 โดยมี `config.json` (crawl เว็บ)
 6. ส่งตัวอย่างคำถามจริงที่บอตปฏิเสธทั้งที่ควรตอบได้ (ลบข้อมูลส่วนบุคคลก่อน)
