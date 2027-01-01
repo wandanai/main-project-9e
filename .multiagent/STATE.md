@@ -1,10 +1,10 @@
 # STATE
 
-- อัปเดต: 2026-12-31 โดย Agent 1 (วางรอบ 9)
-- รอบ 8 (T15–T17, PR #26) ตรวจผ่านหลังแก้เพิ่ม ออกเป็น `v12` (`main` = `v12` ยกเว้น README)
+- อัปเดต: 2027-01-01 โดย Agent 3 (ออกรอบ 9)
+- รอบ 9 (T18–T20, PR #27) ตรวจผ่านหลังแก้เพิ่มสามรอบ ออกเป็น `v13` (`main` = `v13` ยกเว้น README)
 - Cycle branch ถัดไป: Agent 1 แตกใหม่จาก `main`
-- คิวถัดไป: **Agent 3** (ตรวจ PR รอบ 9)
-- Quality gate: unittest 304 · eval 44/44 · knowledge ตรงกัน
+- คิวถัดไป: **Agent 1** (วางรอบ 10)
+- Quality gate: unittest 325 · eval 44/44 · knowledge ตรงกัน · CI ubuntu + windows
 - โมเดลจริงวัดล่าสุดที่ v11: ชุดใหม่ 4/4 ตอบตรง, 6/8 เรียกโมเดล (`docs/REAL_MODEL_RESULTS.md`); ยังไม่เคยวัด crawl บนโค้ดปัจจุบัน
 
 ## การตัดสินใจ
