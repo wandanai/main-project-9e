@@ -78,12 +78,12 @@
 
   // ---------- วันที่ตรวจข้อมูลล่าสุด ----------
 
-  const checked = document.getElementById("landing-checked-on");
-  if (checked && window.ChatApi) {
+  const checkedAll = document.querySelectorAll("[data-checked-on]");
+  if (checkedAll.length && window.ChatApi) {
     window.ChatApi.getHealth()
       .then((health) => {
         const formatted = window.ChatFormat ? window.ChatFormat.formatThaiDate(health.checked_on) : "";
-        if (formatted) checked.textContent = formatted;
+        if (formatted) for (const node of checkedAll) node.textContent = formatted;
       })
       .catch(() => {
         // ไม่ต่อ API ได้ (เช่นเปิดไฟล์ตรง ๆ) ก็ปล่อยเป็น —

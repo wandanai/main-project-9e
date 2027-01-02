@@ -8,9 +8,9 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const START_ID = 14; // ป้อมยาม — จุดเริ่มต้นเมื่อไม่ได้ระบุในลิงก์
-  const ROUTE = "#6fe9d2";
-  const START = "#6fe9d2";
-  const END = "#f2f5f7";
+  const ROUTE = "#17549b";
+  const START = "#d9531e";
+  const END = "#12263a";
   let instances = 0;
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -135,8 +135,8 @@
       svg.replaceChildren();
       tags = [];
       const k = scale();
-      el("path", { d: "M40 165L90 80L235 45", fill: "none", stroke: "#1b2530", "stroke-width": 14 });
-      el("rect", { x: 300, y: 180, width: 266, height: 108, rx: 54, fill: "#0d201d" });
+      el("path", { d: "M40 165L90 80L235 45", fill: "none", stroke: "#c3d4e3", "stroke-width": 14 });
+      el("rect", { x: 300, y: 180, width: 266, height: 108, rx: 54, fill: "#d6e4f1" });
       el("path", { class: "road", d: "M40 335H840M280 305V163H590V326M280 305H590M100 291H280M200 291V176L212 163M280 163H212V130H510V163M590 163H645V193H855M590 259H750" });
       const text = (parent, x, y, value, px, cls) => {
         const node = el("text", { x, y, "font-size": px * k, class: cls || "" }, parent);
@@ -183,18 +183,18 @@
       if (way && plan()[1]) {
         // เส้นทางที่ใช้สะพาน: ลากผ่านตึกที่เชื่อมกัน
         const p = bridgeLine();
-        line(p, "#0c3b35", 9);
+        line(p, "#ffffff", 9);
         line(p, ROUTE, 5);
         const passed = from === 12 || to === 12 ? [7, 12] : [5, 6, 7].filter((n) => n >= Math.min(from, to) && n <= Math.max(from, to));
         for (const n of passed) {
           const [x, y] = center(n);
           const mine = n === from || n === to;
-          el("circle", { class: "stop", cx: x, cy: y, r: 10 * k, fill: n === to ? END : n === from ? START : "#0b1218", stroke: ROUTE, "stroke-width": 2 * k, "pointer-events": "none" });
+          el("circle", { class: "stop", cx: x, cy: y, r: 10 * k, fill: n === to ? END : n === from ? START : "#ffffff", stroke: ROUTE, "stroke-width": 2 * k, "pointer-events": "none" });
           const num = el("text", { x, y, "font-size": 12 * k, class: mine ? (n === from ? "stop-n stop-n--mine stop-n--start" : "stop-n stop-n--mine") : "stop-n" });
           num.textContent = n;
         }
       } else if (way) {
-        line(way[0], "#0c3b35", 9);
+        line(way[0], "#ffffff", 9);
         line(way[0], ROUTE, 5);
         // เส้นประจากทางเดินหยุดที่ขอบตึก จะได้ไม่ทับเลขและชื่อตึก
         const edge = (n, p) => {
