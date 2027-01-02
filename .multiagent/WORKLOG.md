@@ -162,3 +162,11 @@
 - ตรวจแล้ว: ไม่มี `file/IT/` ใน `school_facts.py`/`knowledge/` (A4-T6 ปิด), `tests/rag_questions_unseen.json` ตรงกับข้อเสนอ 12 ข้อ (A4-T7 ปิด), unseen เส้นทางออฟไลน์บน v11 ตรงเดิม
 - T13: 5 สำนวนบัญชีร่วมเข้า `system-comparison` ("ยังยืนยันไม่ได้") — เหลือ 4 สำนวนหลุด → ticket A4-T9 (`ไอดี ศธ.02 ใช้กับ RMS ได้ไหม`, `เดียวกับ`, `แยกจาก`, `login ... std02` เข้า `rms-login` ไม่มีคำว่า "ยืนยันไม่ได้")
 - อัปเดต `docs/GAP_REGISTER.md`, `docs/UNSEEN_RAG_QUESTIONS_2026-12-28.md` และ `.multiagent/AGENT4_REPORT.md` เป็น v11
+
+## 2027-01-02 — Agent 4 (v0) หลัง v13
+- rebase `v0/agent4-gap-register` บน `main` `0017976` (v13); quality gate v13: unittest 325 · eval 44/44 · knowledge ตรงกัน · retrieval โหมดคำตรงกัน 51 ข้อ hit@5 91.2% · รั่ว 5/17
+- **พบประกาศรับสมัครปี 2570 บนเว็บ (23 ธ.ค. 2569; เปิดรับ 21 ธ.ค. 2569 – 28 ก.พ. 2570) ยังไม่อยู่ใน knowledge/school_facts — บอตตอบ `วันรับสมัครปี 2570` ผ่าน RAG → ticket A4-T11 (สูง)**
+- ตัววัด `eval.py::_invented` ฟ้องคำชี้ทาง "โทรเบอร์กลาง … แล้วขอต่อ" ของเทมเพลตกลาง → unseen ข้อ 5 ถูกนับล้มแม้คำตอบถูก → ticket A4-T10
+- A4-T9 ยังเปิดบน v13 (4 สำนวนเดิม + `login ... std02`); ข้อที่คิวรอบ 10 ครอบอยู่แล้ว (T26) ไม่เปิดซ้ำ
+- ผล unseen บนโมเดลจริง v11: ตอบตรง 4/4 · เรียกโมเดล 6/8; ข้อ 5 ใช้ปรับแล้ว (T16) → เหลือข้อใหม่จริง 11 ข้อ
+- อัปเดต `docs/GAP_REGISTER.md`, `docs/UNSEEN_RAG_QUESTIONS_2026-12-28.md`, `.multiagent/AGENT4_REPORT.md`; ยังไม่แตะโค้ด
