@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ผู้ช่วยตอบคำถาม วิทยาลัยเทคนิคน่าน — ถามเรื่องวิทยาลัยได้เลย</title>
   <meta name="description" content="ผู้ช่วยตอบคำถามวิทยาลัยเทคนิคน่าน: รหัสห้องและแผนที่นำทาง เมนู RMS ศธ.02 การรับสมัคร หลักสูตร และเบอร์ติดต่อ ถ้ายังไม่มีข้อมูลจะบอกว่ายืนยันไม่ได้ ไม่ต้องล็อกอิน">
-  <meta name="theme-color" content="#e9eff5">
+  <meta name="theme-color" content="#ffd400">
   <meta name="color-scheme" content="light">
   <link rel="icon" type="image/png" href="img/seal.png">
-  <link rel="preload" href="fonts/chakra-petch-700-thai.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=5">
-  <link rel="stylesheet" href="landing.css?v=5">
-  <link rel="stylesheet" href="nav.css?v=5">
-  <script src="js/config.js?v=5" defer></script>
-  <script src="js/api.js?v=5" defer></script>
-  <script src="js/format.js?v=5" defer></script>
-  <script src="js/nav-data.js?v=5" defer></script>
-  <script src="js/nav.js?v=5" defer></script>
-  <script src="js/landing.js?v=5" defer></script>
+  <link rel="preload" href="fonts/kanit-800-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="landing.css?v=6">
+  <link rel="stylesheet" href="nav.css?v=6">
+  <script src="js/config.js?v=6" defer></script>
+  <script src="js/api.js?v=6" defer></script>
+  <script src="js/format.js?v=6" defer></script>
+  <script src="js/nav-data.js?v=6" defer></script>
+  <script src="js/nav.js?v=6" defer></script>
+  <script src="js/landing.js?v=6" defer></script>
 </head>
 <body class="page-home">
   <a class="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -77,12 +77,33 @@
       </div>
     </section>
 
+    <section class="ticker" aria-label="ตัวอย่างคำถามยอดฮิต">
+      <div class="ticker__track">
+        <ul class="ticker__group">
+          <li>ห้อง 543 อยู่ที่ไหน</li>
+          <li>ลืมรหัส RMS ทำยังไง</li>
+          <li>สมัครออนไลน์ได้ที่ไหน</li>
+          <li>ดูผลการเรียนได้ที่ไหน</li>
+          <li>มีสาขาอะไรบ้าง</li>
+          <li>ติดต่อวิทยาลัยได้ที่ไหน</li>
+        </ul>
+        <ul class="ticker__group" aria-hidden="true">
+          <li>ห้อง 543 อยู่ที่ไหน</li>
+          <li>ลืมรหัส RMS ทำยังไง</li>
+          <li>สมัครออนไลน์ได้ที่ไหน</li>
+          <li>ดูผลการเรียนได้ที่ไหน</li>
+          <li>มีสาขาอะไรบ้าง</li>
+          <li>ติดต่อวิทยาลัยได้ที่ไหน</li>
+        </ul>
+      </div>
+    </section>
+
     <section class="strip" aria-label="สรุปสิ่งที่ถามได้">
       <ul class="wrap strip__list">
-        <li>แผนที่นำทาง 37 จุดในวิทยาลัย พร้อมขั้นตอนเดิน</li>
-        <li>รหัสห้อง 543 = ตึก 5 · ชั้น 4 · ห้องที่ 3</li>
-        <li>เปิดสอนระดับ ปวช. · ปวส. · ทล.บ.</li>
-        <li>ตอบจากข้อมูลที่ตรวจไว้ ไม่เดาคำตอบ</li>
+        <li><span><strong>37 จุด</strong> ในแผนที่นำทาง พร้อมขั้นตอนเดินทีละขั้น</span></li>
+        <li><span><strong>รหัสห้อง 543</strong> = ตึก 5 · ชั้น 4 · ห้องที่ 3</span></li>
+        <li><span><strong>ปวช. · ปวส. · ทล.บ.</strong> ระดับที่เปิดสอน</span></li>
+        <li><span><strong>ไม่เดาคำตอบ</strong> ตอบจากข้อมูลที่ตรวจไว้</span></li>
       </ul>
     </section>
 
@@ -177,7 +198,7 @@
       </div>
     </section>
 
-    <section class="section" id="sample" aria-labelledby="sample-title">
+    <section class="section section--sample" id="sample" aria-labelledby="sample-title">
       <div class="wrap sample">
         <div class="sample__intro">
           <header class="section__head">

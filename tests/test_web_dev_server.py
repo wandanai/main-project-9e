@@ -129,7 +129,7 @@ class WebDevServerContractTests(unittest.TestCase):
             ("/styles.css", "text/css"),
             ("/js/app.js", "text/javascript"),
             ("/js/config.js", "text/javascript"),
-            ("/fonts/plex-sans-thai-400-thai.woff2", "font/woff2"),
+            ("/fonts/kanit-800-thai.woff2", "font/woff2"),
         ):
             with self.subTest(path):
                 status, headers, _ = self.request("GET", path)

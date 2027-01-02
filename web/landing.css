@@ -1,84 +1,101 @@
-/* ---------- หน้าแรก (กระดาษแบบแปลน) ---------- */
+/* ---------- หน้าแรก (ธีมป้ายบอกทาง ป้ายเหลือง-ดำ) ---------- */
 
 .hero {
-  padding: 2.75rem 0 2.5rem;
+  padding: 2.25rem 0 3rem;
+  background: var(--yellow);
+  border-bottom: 4px solid var(--ink);
 }
 
 .hero__grid {
   display: grid;
-  gap: 2.25rem;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+
+.hero__copy,
+.hero__plate {
+  min-width: 0;
 }
 
 @media (min-width: 960px) {
   .hero {
-    padding: 3.5rem 0 3rem;
+    padding: 3.75rem 0 4rem;
   }
 
   .hero__grid {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
     align-items: center;
-    gap: 3.25rem;
+    gap: 3.5rem;
   }
 }
 
 .hero__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.28rem 0.7rem 0.28rem 0.45rem;
-  color: var(--blue-deep);
-  background: var(--sheet);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  padding: 0.3rem 0.85rem;
+  color: var(--yellow);
+  background: var(--ink);
+  border-radius: 999px;
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
-}
-
-.hero__eyebrow::before {
-  content: "";
-  width: 0.55rem;
-  height: 0.55rem;
-  background: var(--orange);
 }
 
 .hero__title {
   margin-top: 1rem;
-  font-size: clamp(2.4rem, 5.8vw, 4.2rem);
-  font-weight: 700;
-  line-height: 1.08;
+  font-size: clamp(2.85rem, 6.6vw, 5rem);
+  font-weight: 800;
+  line-height: 1.03;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.hero__title em {
+  display: block;
+  width: fit-content;
+  margin-top: 0.1em;
+  padding: 0 0.16em 0.06em;
+  color: var(--yellow);
+  background: var(--ink);
+  font-style: normal;
+  line-height: 1.04;
 }
 
 .hero__lead {
   max-width: 34rem;
   margin-top: 1.15rem;
-  color: var(--ink-soft);
-  font-size: 1.1rem;
+  color: #2a2923;
+  font-size: 1.12rem;
+  line-height: 1.65;
 }
 
 .heroask {
   display: flex;
   align-items: stretch;
+  gap: 4px;
   max-width: 36rem;
-  margin-top: 1.6rem;
+  margin-top: 1.5rem;
+  padding: 5px;
   background: var(--sheet);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 6px 6px 0 var(--blue);
-  transition: box-shadow 0.15s;
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 6px 6px 0 var(--ink);
+  transition: box-shadow 0.15s, transform 0.15s;
 }
 
 .heroask:focus-within {
-  box-shadow: 6px 6px 0 var(--orange);
+  box-shadow: 9px 9px 0 var(--ink);
 }
 
 .heroask__input {
   flex: 1;
   min-width: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.8rem 0.9rem;
   color: var(--ink);
   background: transparent;
   border: 0;
+  border-radius: 12px;
   outline: 0;
   font-size: 1.02rem;
 }
@@ -87,25 +104,30 @@
   color: var(--ink-faint);
 }
 
+.heroask__input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
 .heroask__btn {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 4px;
-  padding: 0 1.05rem;
-  color: var(--sheet);
-  background: var(--blue);
+  padding: 0 1.15rem;
+  color: var(--yellow);
+  background: var(--ink);
   border: 0;
-  border-radius: 3px;
+  border-radius: 11px;
   font-family: var(--font-display);
-  font-size: 0.98rem;
-  font-weight: 600;
-  transition: background-color 0.15s;
+  font-size: 1rem;
+  font-weight: 700;
+  transition: background-color 0.15s, color 0.15s;
 }
 
 .heroask__btn:hover {
-  background: var(--blue-deep);
+  color: var(--ink);
+  background: var(--yellow-strong);
 }
 
 .hero__chips {
@@ -119,40 +141,42 @@
 
 .hero__chips a {
   display: inline-block;
-  padding: 0.32rem 0.7rem;
-  color: var(--ink-soft);
+  padding: 0.35rem 0.85rem;
+  color: var(--ink);
   background: var(--sheet);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  font-size: 0.86rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 600;
   text-decoration: none;
-  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s, transform 0.12s;
 }
 
 .hero__chips a:hover {
-  color: var(--blue-deep);
-  background: var(--blue-tint);
-  border-color: var(--blue);
+  color: var(--yellow);
+  background: var(--ink);
+  transform: translateY(-1px);
 }
 
 .hero__meta {
   margin-top: 1.25rem;
-  color: var(--ink-faint);
-  font-size: 0.84rem;
+  color: rgba(19, 19, 19, 0.72);
+  font-size: 0.86rem;
 }
 
 .hero__plate {
   margin: 0;
   padding: 0.6rem;
   background: var(--sheet);
-  border: 2px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 8px 8px 0 var(--blue);
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 10px 10px 0 var(--ink);
+  transform: rotate(-1.2deg);
 }
 
 .hero__frame {
   overflow: hidden;
-  border: 1px solid var(--line-strong);
+  border-radius: 12px;
   background: var(--bg-2);
 }
 
@@ -167,28 +191,100 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.55rem 0.15rem 0.05rem;
+  padding: 0.6rem 0.25rem 0.15rem;
   color: var(--ink-soft);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
 }
 
 .hero__tag {
   flex: none;
-  padding: 0.1rem 0.45rem;
-  color: var(--sheet);
-  background: var(--orange-strong);
-  border-radius: var(--radius-sm);
+  padding: 0.12rem 0.6rem;
+  color: var(--yellow);
+  background: var(--ink);
+  border-radius: 999px;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   font-weight: 600;
+}
+
+@media (max-width: 680px) {
+  .hero__plate {
+    transform: none;
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+}
+
+/* ---------- แถบวิ่งคำถาม ---------- */
+
+.ticker {
+  overflow: hidden;
+  color: var(--yellow);
+  background: var(--ink);
+  border-bottom: 4px solid var(--ink);
+}
+
+.ticker__track {
+  display: flex;
+  width: max-content;
+  animation: ticker-slide 34s linear infinite;
+}
+
+.ticker:hover .ticker__track,
+.ticker:focus-within .ticker__track {
+  animation-play-state: paused;
+}
+
+.ticker__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ticker__group li {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 0.7rem 0 0.7rem 1.4rem;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticker__group li::after {
+  content: "→";
+  color: #ffffff;
+}
+
+@keyframes ticker-slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker__track {
+    width: auto;
+    animation: none;
+  }
+
+  .ticker__group {
+    flex-wrap: wrap;
+  }
+
+  .ticker__group[aria-hidden="true"] {
+    display: none;
+  }
 }
 
 /* ---------- แถบข้อเท็จจริงย่อ ---------- */
 
 .strip {
   background: var(--sheet);
-  border-top: 1.5px solid var(--ink);
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 3px solid var(--ink);
 }
 
 .strip__list {
@@ -199,12 +295,13 @@
 }
 
 .strip__list li {
-  position: relative;
-  padding: 0.7rem 0.75rem 0.7rem 1.35rem;
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.85rem 0.25rem;
   color: var(--ink-soft);
-  font-size: 0.9rem;
-  line-height: 1.45;
-  border-bottom: 1px dashed var(--line);
+  font-size: 0.94rem;
+  line-height: 1.5;
+  border-bottom: 1px solid var(--line);
 }
 
 .strip__list li:last-child {
@@ -212,82 +309,77 @@
 }
 
 .strip__list li::before {
-  content: "";
-  position: absolute;
-  left: 0.15rem;
-  top: 1.05rem;
-  width: 0.5rem;
-  height: 0.5rem;
-  background: var(--blue);
+  content: "→";
+  flex: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--ink);
 }
 
-@media (min-width: 920px) {
+.strip__list strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+@media (min-width: 940px) {
   .strip__list {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .strip__list li {
-    padding: 0.85rem 1rem 0.85rem 1.45rem;
+    padding: 1.05rem 1.25rem;
     border-bottom: 0;
-    border-left: 1px dashed var(--line);
+    border-left: 1px solid var(--line);
   }
 
   .strip__list li:first-child {
     border-left: 0;
-    padding-left: 1.1rem;
-  }
-
-  .strip__list li::before {
-    top: 1.2rem;
+    padding-left: 0.25rem;
   }
 }
 
 /* ---------- หัวข้อส่วน ---------- */
 
 .section {
-  padding-top: 3.25rem;
+  padding-top: 3.75rem;
 }
 
 .section__head {
   max-width: 46rem;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.45rem;
-  color: var(--blue-deep);
+  display: inline-block;
+  margin-bottom: 0.65rem;
+  padding: 0.18rem 0.65rem;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
   font-family: var(--font-display);
   font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-}
-
-.eyebrow::before {
-  content: "";
-  width: 1.4rem;
-  height: 3px;
-  background: var(--orange);
-}
-
-.section__title {
-  font-size: clamp(1.6rem, 3.4vw, 2.3rem);
   font-weight: 700;
 }
 
+.section__title {
+  font-size: clamp(1.8rem, 3.7vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
 .section__lead {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
   color: var(--ink-soft);
-  font-size: 1rem;
+  font-size: 1.02rem;
 }
 
 /* ---------- เครื่องมือ ---------- */
 
 .tools {
   display: grid;
-  gap: 1.25rem;
+  gap: 1.4rem;
 }
 
 @media (min-width: 900px) {
@@ -299,55 +391,54 @@
 .tool {
   display: flex;
   flex-direction: column;
-  padding: 1.25rem;
+  padding: 1.35rem;
   background: var(--sheet);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 5px 5px 0 rgba(23, 84, 155, 0.16);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
 }
 
 .tool__head {
-  margin-bottom: 1rem;
+  margin-bottom: 1.1rem;
 }
 
 .tool__title {
-  font-size: 1.25rem;
+  font-size: 1.35rem;
   font-weight: 700;
 }
 
 .tool__sub {
-  margin-top: 0.2rem;
+  margin-top: 0.25rem;
   color: var(--ink-faint);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
 }
 
 .decode {
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.95rem;
 }
 
 .decode__input {
   align-self: center;
-  width: 10.5rem;
-  padding: 0.3rem 0.6rem;
+  width: 11rem;
+  padding: 0.2rem 0.6rem 0.3rem;
   color: var(--ink);
-  background: var(--bg-2);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
+  background: var(--yellow);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
   font-family: var(--font-display);
-  font-size: 2.4rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-size: 2.8rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
   text-align: center;
   outline: 0;
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition: box-shadow 0.15s;
 }
 
 .decode__input:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px var(--blue-tint);
+  box-shadow: 0 0 0 4px rgba(19, 19, 19, 0.18);
 }
 
 .decode__cells {
@@ -359,49 +450,50 @@
 .decode__cell {
   display: grid;
   justify-items: center;
-  gap: 0.2rem;
-  padding: 0.7rem 0.4rem 0.55rem;
+  gap: 0.15rem;
+  padding: 0.75rem 0.4rem 0.55rem;
   background: var(--bg-2);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
 }
 
 .decode__digit {
-  color: var(--blue-deep);
   font-family: var(--font-display);
-  font-size: 2.6rem;
-  font-weight: 700;
+  font-size: 2.5rem;
+  font-weight: 800;
   line-height: 1;
 }
 
 .decode__cap {
   color: var(--ink-faint);
   font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 600;
 }
 
 .decode__result {
-  min-height: 3.2rem;
+  min-height: 3.4rem;
   margin: 0;
-  padding: 0.55rem 0.75rem;
+  padding: 0.6rem 0.8rem;
   color: var(--ink);
-  background: var(--blue-tint);
-  border: 1px solid rgba(23, 84, 155, 0.28);
-  border-radius: var(--radius);
-  font-size: 0.92rem;
+  background: var(--yellow-tint);
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  font-size: 0.94rem;
+  font-weight: 600;
 }
 
 .decode__result[data-state="hint"] {
   color: var(--ink-soft);
   background: var(--bg-2);
   border-color: var(--line-strong);
+  font-weight: 400;
 }
 
 .decode__result[data-state="error"] {
-  color: #7a3410;
-  background: var(--orange-tint);
-  border-color: var(--orange);
+  color: #7c1b10;
+  background: var(--red-tint);
+  border-color: var(--red);
 }
 
 .decode__go {
@@ -415,8 +507,8 @@
   height: 19rem;
   overflow: hidden;
   background: var(--map-bg);
-  border: 1.5px solid var(--line-strong);
-  border-radius: var(--radius);
+  border: 2.5px solid var(--ink);
+  border-radius: 14px;
 }
 
 .tool__foot {
@@ -424,26 +516,27 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   color: var(--ink-soft);
-  font-size: 0.84rem;
+  font-size: 0.86rem;
 }
 
 .tool__key {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.4rem;
 }
 
 .tool__key i {
   display: inline-block;
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--ink);
   border-radius: 50%;
 }
 
 .key-from {
-  background: var(--orange);
+  background: var(--yellow);
 }
 
 .key-to {
@@ -452,16 +545,17 @@
 
 .tool__open {
   margin-left: auto;
-  color: var(--blue-deep);
+  padding-bottom: 0.05rem;
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 0.86rem;
-  font-weight: 600;
+  font-size: 0.88rem;
+  font-weight: 700;
   text-decoration: none;
-  border-bottom: 2px solid var(--orange);
+  border-bottom: 3px solid var(--yellow-strong);
 }
 
 .tool__open:hover {
-  color: var(--orange-strong);
+  background: var(--yellow-tint);
 }
 
 /* ---------- หัวข้อที่ถามบ่อย ---------- */
@@ -469,7 +563,7 @@
 .topics {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
+  gap: 1rem;
   padding: 0;
   list-style: none;
 }
@@ -487,83 +581,114 @@
 }
 
 .topic {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.4rem;
   height: 100%;
-  padding: 1.05rem 1.05rem 0.95rem;
+  padding: 1.1rem 1.1rem 1.05rem;
   color: var(--ink);
   background: var(--sheet);
-  border: 1.5px solid var(--line-strong);
-  border-top: 4px solid var(--blue);
-  border-radius: var(--radius);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
   text-decoration: none;
-  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.topic::after {
+  content: "→";
+  position: absolute;
+  top: 0.85rem;
+  right: 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  color: var(--ink);
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  transition: background-color 0.15s, color 0.15s, transform 0.15s;
 }
 
 .topic:hover {
   color: var(--ink);
-  border-color: var(--ink);
-  border-top-color: var(--orange);
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 rgba(23, 84, 155, 0.18);
+  background: var(--yellow);
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.topic:hover::after {
+  color: var(--yellow);
+  background: var(--ink);
+  transform: rotate(-12deg);
 }
 
 .topic__name {
+  padding-right: 2.4rem;
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 1.1rem;
   font-weight: 700;
+  line-height: 1.3;
 }
 
 .topic__text {
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
 }
 
-.topic::after {
-  content: "ถามเรื่องนี้ →";
-  margin-top: auto;
-  padding-top: 0.55rem;
-  color: var(--blue-deep);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 600;
+.topic:hover .topic__text {
+  color: #2a2923;
 }
 
-.topic:hover::after {
-  color: var(--orange-strong);
-}
+/* ---------- ตัวอย่างคำตอบ (แถบดำ) ---------- */
 
-/* ---------- ตัวอย่างคำตอบ ---------- */
+.section--sample {
+  margin-top: 4rem;
+  padding: 3.5rem 0;
+  color: #ffffff;
+  background: var(--ink);
+  border-top: 6px solid var(--yellow);
+}
 
 .sample {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.75rem;
 }
 
 @media (min-width: 940px) {
   .sample {
     grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     align-items: start;
-    gap: 2.5rem;
+    gap: 3rem;
   }
+}
+
+.section--sample .section__title {
+  color: #ffffff;
+}
+
+.section--sample .section__lead {
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .legend {
   display: grid;
-  gap: 0.7rem;
-  margin-top: 1.25rem;
+  gap: 0.75rem;
+  margin-top: 1.35rem;
   padding: 0;
   list-style: none;
 }
 
 .legend__item {
   display: grid;
-  gap: 0.15rem;
-  padding-bottom: 0.7rem;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-  border-bottom: 1px dashed var(--line-strong);
+  gap: 0.2rem;
+  padding-bottom: 0.75rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.92rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.22);
 }
 
 .legend__item .badge {
@@ -571,57 +696,109 @@
   margin-bottom: 0.15rem;
 }
 
+.legend__item .badge--verified {
+  color: var(--ink);
+  background: var(--yellow);
+}
+
+.legend__item .badge--rag {
+  color: var(--ink);
+}
+
+.legend__item .badge--neutral {
+  color: var(--ink);
+}
+
 .sample__card {
   display: flex;
   flex-direction: column;
-  gap: 0.9rem;
+  gap: 0.95rem;
   margin: 0;
-  padding: 1.1rem;
+  padding: 1.2rem;
+  color: var(--ink);
   background: var(--sheet);
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
-  box-shadow: 6px 6px 0 var(--blue-tint);
+  border: 2.5px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: 8px 8px 0 var(--yellow);
 }
 
 .sample__tag {
-  color: var(--ink-faint);
+  width: fit-content;
+  padding: 0.16rem 0.7rem;
+  color: var(--yellow);
+  background: var(--ink);
+  border-radius: 999px;
   font-family: var(--font-display);
   font-size: 0.78rem;
   font-weight: 600;
 }
 
 .sample__card figcaption a {
-  color: var(--blue-deep);
+  color: var(--ink);
   font-family: var(--font-display);
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9rem;
+  font-weight: 700;
   text-decoration: none;
-  border-bottom: 2px solid var(--orange);
+  border-bottom: 3px solid var(--yellow-strong);
 }
 
 .sample__card figcaption a:hover {
-  color: var(--orange-strong);
+  background: var(--yellow-tint);
 }
 
 .sample__card .bubble--bot {
   max-width: none;
+  box-shadow: none;
 }
 
 @media (max-width: 680px) {
   .hero {
-    padding: 1.75rem 0 1.75rem;
+    padding: 1.75rem 0 2.25rem;
   }
 
   .section {
-    padding-top: 2.5rem;
+    padding-top: 2.75rem;
+  }
+
+  .section--sample {
+    margin-top: 3rem;
+    padding: 2.5rem 0;
   }
 
   .strip__list {
     padding: 0 0.9rem;
   }
 
+  .tool {
+    padding: 1.1rem;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
   .tool__map {
     min-height: 16rem;
     height: 16rem;
+  }
+
+  .sample__card {
+    padding: 1rem 0.9rem;
+    box-shadow: 5px 5px 0 var(--yellow);
+  }
+}
+
+@media (max-width: 360px) {
+  .hero__title {
+    font-size: 2.45rem;
+  }
+
+  .hero__eyebrow {
+    font-size: 0.74rem;
+  }
+
+  .hero__lead {
+    font-size: 1.02rem;
+  }
+
+  .heroask__btn {
+    padding: 0 0.85rem;
   }
 }
