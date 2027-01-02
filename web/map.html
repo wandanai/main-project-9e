@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>แผนที่นำทาง — วิทยาลัยเทคนิคน่าน</title>
   <meta name="description" content="แผนผังวิทยาลัยเทคนิคน่าน ค้นหาเลขห้อง ตึก และแผนก แล้วดูเส้นทางเดินพร้อมขั้นตอนจากจุดที่คุณอยู่ไปยังปลายทาง">
-  <meta name="theme-color" content="#9d1d22">
+  <meta name="theme-color" content="#07090b">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" href="img/seal.png">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="nav.css?v=3">
-  <script src="js/nav-data.js?v=3" defer></script>
-  <script src="js/nav.js?v=3" defer></script>
-  <script src="js/map.js?v=3" defer></script>
+  <link rel="preload" href="fonts/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="nav.css?v=4">
+  <script src="js/nav-data.js?v=4" defer></script>
+  <script src="js/nav.js?v=4" defer></script>
+  <script src="js/map.js?v=4" defer></script>
 </head>
 <body class="page-map">
   <a class="skip-link" href="#map-app">ข้ามไปที่แผนที่</a>
@@ -31,6 +33,10 @@
         <a class="topnav__link" href="chat.html">ถามผู้ช่วย</a>
         <a class="topnav__link" href="map.html" aria-current="page">แผนที่นำทาง</a>
       </nav>
+
+      <div class="topbar__end">
+        <a class="topcta" href="chat.html">ถามผู้ช่วย <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </header>
 

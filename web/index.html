@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ผู้ช่วยตอบคำถาม วิทยาลัยเทคนิคน่าน — ถามเรื่องวิทยาลัยได้เลย</title>
   <meta name="description" content="ผู้ช่วยตอบคำถามวิทยาลัยเทคนิคน่าน: รหัสห้องและแผนที่นำทาง เมนู RMS ศธ.02 การรับสมัคร หลักสูตร และเบอร์ติดต่อ ถ้ายังไม่มีข้อมูลจะบอกว่ายืนยันไม่ได้ ไม่ต้องล็อกอิน">
-  <meta name="theme-color" content="#9d1d22">
+  <meta name="theme-color" content="#07090b">
+  <meta name="color-scheme" content="dark">
   <link rel="icon" type="image/png" href="img/seal.png">
-  <link rel="stylesheet" href="styles.css?v=3">
-  <link rel="stylesheet" href="landing.css?v=3">
-  <link rel="stylesheet" href="nav.css?v=3">
-  <script src="js/config.js?v=3" defer></script>
-  <script src="js/api.js?v=3" defer></script>
-  <script src="js/format.js?v=3" defer></script>
-  <script src="js/nav-data.js?v=3" defer></script>
-  <script src="js/nav.js?v=3" defer></script>
-  <script src="js/landing.js?v=3" defer></script>
+  <link rel="preload" href="fonts/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="landing.css?v=4">
+  <link rel="stylesheet" href="nav.css?v=4">
+  <script src="js/config.js?v=4" defer></script>
+  <script src="js/api.js?v=4" defer></script>
+  <script src="js/format.js?v=4" defer></script>
+  <script src="js/nav-data.js?v=4" defer></script>
+  <script src="js/nav.js?v=4" defer></script>
+  <script src="js/landing.js?v=4" defer></script>
 </head>
 <body class="page-home">
   <a class="skip-link" href="#main">ข้ามไปที่เนื้อหา</a>
@@ -35,42 +37,78 @@
         <a class="topnav__link" href="chat.html">ถามผู้ช่วย</a>
         <a class="topnav__link" href="map.html">แผนที่นำทาง</a>
       </nav>
+
+      <div class="topbar__end">
+        <a class="topcta" href="chat.html">ถามผู้ช่วย <span aria-hidden="true">↗</span></a>
+      </div>
     </div>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
+      <figure class="hero__bg">
+        <img src="img/students.jpg" width="1280" height="1040" fetchpriority="high" alt="นักเรียนนักศึกษาในชุดฝึกงานกำลังตรวจเช็กเครื่องยนต์และใช้งานคอมพิวเตอร์ในห้องปฏิบัติการของวิทยาลัย">
+        <figcaption class="sr-only">นักเรียน นักศึกษา วิทยาลัยเทคนิคน่าน ในห้องปฏิบัติการ</figcaption>
+      </figure>
+      <div class="hero__veil" aria-hidden="true"></div>
+
       <div class="wrap hero__inner">
-        <div class="hero__copy">
-          <h1 class="hero__title" id="hero-title">มีคำถามเรื่องวิทยาลัย<em>ถามได้เลย</em></h1>
-          <p class="hero__lead">หาห้องเรียน เปิดเมนู RMS กับ ศธ.02 ดูหลักสูตร ถามทางในวิทยาลัย หรือหาเบอร์ติดต่อ — ตอบจากข้อมูลที่ตรวจไว้ และบอกตรง ๆ ถ้ายังยืนยันไม่ได้</p>
+        <p class="hero__eyebrow">ผู้ช่วยตอบคำถาม · วิทยาลัยเทคนิคน่าน</p>
+        <h1 class="hero__title chrome" id="hero-title">มีคำถามเรื่องวิทยาลัย<em>ถามได้เลย</em></h1>
+        <p class="hero__lead">หาห้องเรียน เปิดเมนู RMS กับ ศธ.02 ดูหลักสูตร ถามทางในวิทยาลัย หรือหาเบอร์ติดต่อ — ตอบจากข้อมูลที่ตรวจไว้ และบอกตรง ๆ ถ้ายังยืนยันไม่ได้</p>
 
-          <form class="heroask" action="chat.html" method="get" role="search" aria-label="ถามผู้ช่วย">
-            <label class="sr-only" for="hero-q">พิมพ์คำถาม</label>
-            <input class="heroask__input" id="hero-q" name="q" type="search" placeholder="พิมพ์คำถาม เช่น ห้อง 543 อยู่ที่ไหน" autocomplete="off" enterkeyhint="send">
-            <button class="heroask__btn" type="submit">ถาม</button>
-          </form>
+        <form class="heroask" action="chat.html" method="get" role="search" aria-label="ถามผู้ช่วย">
+          <label class="sr-only" for="hero-q">พิมพ์คำถาม</label>
+          <input class="heroask__input" id="hero-q" name="q" type="search" placeholder="พิมพ์คำถาม เช่น ห้อง 543 อยู่ที่ไหน" autocomplete="off" enterkeyhint="send">
+          <button class="heroask__btn" type="submit">ถาม</button>
+        </form>
 
-          <ul class="hero__chips" aria-label="คำถามยอดฮิต">
-            <li><a href="chat.html?q=ห้อง 543 อยู่ที่ไหน">ห้อง 543 อยู่ที่ไหน</a></li>
-            <li><a href="chat.html?q=ลืมรหัส RMS ทำยังไง">ลืมรหัส RMS ทำยังไง</a></li>
-            <li><a href="chat.html?q=สมัครออนไลน์ได้ที่ไหน">สมัครออนไลน์ได้ที่ไหน</a></li>
-            <li><a href="chat.html?q=ติดต่อวิทยาลัยได้ที่ไหน">ติดต่อวิทยาลัยได้ที่ไหน</a></li>
-          </ul>
+        <ul class="hero__chips" aria-label="คำถามยอดฮิต">
+          <li><a href="chat.html?q=ห้อง 543 อยู่ที่ไหน">ห้อง 543 อยู่ที่ไหน</a></li>
+          <li><a href="chat.html?q=ลืมรหัส RMS ทำยังไง">ลืมรหัส RMS ทำยังไง</a></li>
+          <li><a href="chat.html?q=สมัครออนไลน์ได้ที่ไหน">สมัครออนไลน์ได้ที่ไหน</a></li>
+          <li><a href="chat.html?q=ติดต่อวิทยาลัยได้ที่ไหน">ติดต่อวิทยาลัยได้ที่ไหน</a></li>
+        </ul>
+
+        <div class="hero__meta">
+          <p>ไม่ต้องล็อกอิน · ไม่เก็บประวัติแชต</p>
+          <a class="hero__cue" href="#tools">เลื่อนลงเพื่อสำรวจ</a>
+          <p>ข้อมูลตรวจล่าสุด <span id="landing-checked-on">—</span></p>
         </div>
-
-        <figure class="hero__photo">
-          <img src="img/students.jpg" width="1280" height="1040" alt="นักเรียนนักศึกษาในชุดฝึกงานกำลังตรวจเช็กเครื่องยนต์และใช้งานคอมพิวเตอร์ในห้องปฏิบัติการของวิทยาลัย">
-          <figcaption>นักเรียน นักศึกษา วิทยาลัยเทคนิคน่าน ในห้องปฏิบัติการ</figcaption>
-        </figure>
       </div>
     </section>
 
-    <section class="section" aria-label="เครื่องมือ">
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <div class="ticker__group">
+          <span class="ticker__item">ห้อง 543 อยู่ที่ไหน</span>
+          <span class="ticker__item">ลืมรหัส RMS</span>
+          <span class="ticker__item">สมัครออนไลน์</span>
+          <span class="ticker__item">เมนู ศธ.02</span>
+          <span class="ticker__item">แผนที่ 37 จุด</span>
+          <span class="ticker__item">หลักสูตร ปวช. · ปวส. · ทล.บ.</span>
+          <span class="ticker__item">เบอร์ติดต่อวิทยาลัย</span>
+        </div>
+        <div class="ticker__group">
+          <span class="ticker__item">ห้อง 543 อยู่ที่ไหน</span>
+          <span class="ticker__item">ลืมรหัส RMS</span>
+          <span class="ticker__item">สมัครออนไลน์</span>
+          <span class="ticker__item">เมนู ศธ.02</span>
+          <span class="ticker__item">แผนที่ 37 จุด</span>
+          <span class="ticker__item">หลักสูตร ปวช. · ปวส. · ทล.บ.</span>
+          <span class="ticker__item">เบอร์ติดต่อวิทยาลัย</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="tools" aria-label="เครื่องมือ">
       <div class="wrap tools">
-        <section class="tool" aria-labelledby="decode-title">
-          <h2 class="tool__title" id="decode-title">ถอดรหัสห้อง</h2>
-          <p class="tool__sub">เลขห้อง 3 หลัก = ตึก · ชั้น · ลำดับห้อง</p>
+        <section class="tool tool--decode" aria-labelledby="decode-title">
+          <header class="tool__head">
+            <p class="eyebrow">เครื่องมือ</p>
+            <h2 class="tool__title" id="decode-title">ถอดรหัสห้อง</h2>
+            <p class="tool__sub">เลขห้อง 3 หลัก = ตึก · ชั้น · ลำดับห้อง</p>
+          </header>
           <div class="decode">
             <label class="sr-only" for="room-code">เลขห้องจากตารางเรียน (3 หลัก)</label>
             <input class="decode__input" id="room-code" name="room" type="text" inputmode="numeric" autocomplete="off" maxlength="3" value="543" placeholder="543" aria-describedby="decode-result">
@@ -80,26 +118,30 @@
               <div class="decode__cell"><span class="decode__digit" data-digit="order">3</span><span class="decode__cap">ลำดับห้อง</span></div>
             </div>
             <p class="decode__result" id="decode-result" aria-live="polite">ตึก 5 (อาคารพาณิชยกรรม) · ชั้น 4 · ห้องที่ 3 นับจากซ้าย</p>
-            <a class="btn btn--red decode__go" id="decode-go" href="map.html#from=14&to=543">ดูเส้นทางในแผนที่</a>
+            <a class="btn btn--accent decode__go" id="decode-go" href="map.html#from=14&amp;to=543">ดูเส้นทางในแผนที่ <span aria-hidden="true">→</span></a>
           </div>
         </section>
 
-        <section class="tool" aria-labelledby="maptool-title">
-          <h2 class="tool__title" id="maptool-title">แผนที่นำทาง</h2>
-          <p class="tool__sub">37 จุดในวิทยาลัย พร้อมเส้นทางเดินทีละขั้นจากป้อมยาม</p>
+        <section class="tool tool--map" aria-labelledby="maptool-title">
+          <header class="tool__head">
+            <p class="eyebrow">เครื่องมือ</p>
+            <h2 class="tool__title" id="maptool-title">แผนที่นำทาง</h2>
+            <p class="tool__sub">37 จุดในวิทยาลัย พร้อมเส้นทางเดินทีละขั้นจากป้อมยาม</p>
+          </header>
           <div class="tool__map" id="landing-map" role="img" aria-label="แผนผังวิทยาลัยเทคนิคน่านจากป้อมยามไปอาคาร 5"></div>
           <div class="tool__foot">
             <span class="tool__key"><i class="key-from" aria-hidden="true"></i>จุดเริ่ม</span>
             <span class="tool__key"><i class="key-to" aria-hidden="true"></i>ปลายทาง</span>
-            <a class="tool__open" href="map.html">เปิดแผนที่เต็มจอ →</a>
+            <a class="tool__open" href="map.html">เปิดแผนที่เต็มจอ <span aria-hidden="true">→</span></a>
           </div>
         </section>
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="topics-title">
+    <section class="section" id="topics" aria-labelledby="topics-title">
       <div class="wrap">
         <header class="section__head">
+          <p class="eyebrow">หัวข้อที่ถามบ่อย</p>
           <h2 class="section__title" id="topics-title">ถามได้เรื่องอะไรบ้าง</h2>
           <p class="section__lead">แตะหัวข้อเพื่อถามต่อในหน้าแชต</p>
         </header>
@@ -145,10 +187,24 @@
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="sample-title">
+    <section class="section" id="sample" aria-labelledby="sample-title">
       <div class="wrap sample">
+        <div class="sample__intro">
+          <header class="section__head">
+            <p class="eyebrow">หน้าตาของคำตอบ</p>
+            <h2 class="section__title" id="sample-title">อ่านป้ายในคำตอบให้ออก</h2>
+            <p class="section__lead">ทุกคำตอบติดป้ายบอกว่ามาจากไหน ตรวจแล้วหรือยังต้องค้นเพิ่ม</p>
+          </header>
+          <ul class="legend">
+            <li class="legend__item"><span class="badge badge--verified">จากข้อมูลที่ยืนยันไว้</span>ตรวจจากเว็บไซต์วิทยาลัยและคู่มือแล้ว ตอบได้ทันทีโดยไม่ต้องใช้โมเดล</li>
+            <li class="legend__item"><span class="badge badge--rag">ค้นจากเว็บและคู่มือ</span>ค้นเนื้อหาเว็บวิทยาลัย พร้อมลิงก์แหล่งที่มาให้เปิดตรวจต่อ</li>
+            <li class="legend__item"><span class="badge badge--warn">ยังยืนยันไม่ได้</span>ไม่มีข้อมูลพอจะตอบ ผู้ช่วยจะบอกตรง ๆ ไม่เดาคำตอบ</li>
+            <li class="legend__item"><span class="badge badge--danger">ความปลอดภัย</span>เรื่องเร่งด่วนหรือเรื่องที่ต้องระวัง จะให้เบอร์ช่วยเหลือทันที</li>
+          </ul>
+        </div>
+
         <figure class="sample__card">
-          <figcaption class="sr-only">ตัวอย่างคำตอบในหน้าแชต</figcaption>
+          <p class="sample__tag">ตัวอย่างบทสนทนา</p>
           <div class="msg msg--user"><div class="bubble bubble--user">ห้อง 543 อยู่ที่ไหน</div></div>
           <div class="msg msg--bot">
             <div class="bubble bubble--bot">
@@ -161,16 +217,8 @@
               </div>
             </div>
           </div>
-          <figcaption><a href="map.html#from=14&to=543">ดูทางไปห้อง 543 ในแผนที่ →</a></figcaption>
+          <figcaption><a href="map.html#from=14&amp;to=543">ดูทางไปห้อง 543 ในแผนที่ <span aria-hidden="true">→</span></a></figcaption>
         </figure>
-
-        <div class="legend">
-          <h2 class="sr-only" id="sample-title">อ่านป้ายในคำตอบ</h2>
-          <p class="legend__item"><span class="badge badge--verified">จากข้อมูลที่ยืนยันไว้</span>ตรวจจากเว็บไซต์วิทยาลัยและคู่มือแล้ว ตอบได้ทันทีโดยไม่ต้องใช้โมเดล</p>
-          <p class="legend__item"><span class="badge badge--rag">ค้นจากเว็บและคู่มือ</span>ค้นเนื้อหาเว็บวิทยาลัย พร้อมลิงก์แหล่งที่มาให้เปิดตรวจต่อ</p>
-          <p class="legend__item"><span class="badge badge--warn">ยังยืนยันไม่ได้</span>ไม่มีข้อมูลพอจะตอบ ผู้ช่วยจะบอกตรง ๆ ไม่เดาคำตอบ</p>
-          <p class="legend__item"><span class="badge badge--danger">ความปลอดภัย</span>เรื่องเร่งด่วนหรือเรื่องที่ต้องระวัง จะให้เบอร์ช่วยเหลือทันที</p>
-        </div>
       </div>
     </section>
   </main>
