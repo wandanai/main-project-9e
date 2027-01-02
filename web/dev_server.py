@@ -202,6 +202,9 @@ class Handler(SimpleHTTPRequestHandler):
     def end_headers(self):
         for name, value in SECURITY_HEADERS.items():
             self.send_header(name, value)
+        # หน้าเว็บแก้ไขบ่อยระหว่างพัฒนา: ให้เบราว์เซอร์ตรวจไฟล์ใหม่ทุกครั้งแทนการใช้แคชเดิม
+        if (self.path or "").split("?", 1)[0].lower().endswith((".html", ".css", ".js")):
+            self.send_header("Cache-Control", "no-cache")
         super().end_headers()
 
     def _send_json(self, status, payload):

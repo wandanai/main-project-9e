@@ -8,9 +8,9 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const START_ID = 14; // ป้อมยาม — จุดเริ่มต้นเมื่อไม่ได้ระบุในลิงก์
-  const ROUTE = "#2563eb";
-  const START = "#15803d";
-  const END = "#be123c";
+  const ROUTE = "#9d1d22";
+  const START = "#c9972c";
+  const END = "#1f1416";
   let instances = 0;
 
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -135,8 +135,8 @@
       svg.replaceChildren();
       tags = [];
       const k = scale();
-      el("path", { d: "M40 165L90 80L235 45", fill: "none", stroke: "#93c5fd", "stroke-width": 14 });
-      el("rect", { x: 300, y: 180, width: 266, height: 108, rx: 54, fill: "#cde8c0" });
+      el("path", { d: "M40 165L90 80L235 45", fill: "none", stroke: "#d9cdbf", "stroke-width": 14 });
+      el("rect", { x: 300, y: 180, width: 266, height: 108, rx: 54, fill: "#dfe6cf" });
       el("path", { class: "road", d: "M40 335H840M280 305V163H590V326M280 305H590M100 291H280M200 291V176L212 163M280 163H212V130H510V163M590 163H645V193H855M590 259H750" });
       const text = (parent, x, y, value, px, cls) => {
         const node = el("text", { x, y, "font-size": px * k, class: cls || "" }, parent);
@@ -190,7 +190,7 @@
           const [x, y] = center(n);
           const mine = n === from || n === to;
           el("circle", { class: "stop", cx: x, cy: y, r: 10 * k, fill: n === to ? END : n === from ? START : "#fff", stroke: ROUTE, "stroke-width": 2 * k, "pointer-events": "none" });
-          const num = el("text", { x, y, "font-size": 12 * k, class: mine ? "stop-n stop-n--mine" : "stop-n" });
+          const num = el("text", { x, y, "font-size": 12 * k, class: mine ? (n === from ? "stop-n stop-n--mine stop-n--start" : "stop-n stop-n--mine") : "stop-n" });
           num.textContent = n;
         }
       } else if (way) {
@@ -212,20 +212,20 @@
         line([last, edge(to, last)], ROUTE, 4, true);
       }
 
-      const tag = (n, label, color) => {
+      const tag = (n, label, color, darkText) => {
         const [x, cy] = center(n);
         const r = D.rects[n];
         const g = el("g", { "pointer-events": "none" });
         const arrow = el("path", { fill: color }, g);
         const back = el("rect", { height: 23 * k, rx: 11 * k, fill: color }, g);
-        const t = el("text", { x, y: cy, "font-size": 13 * k, class: "tag-t" }, g);
+        const t = el("text", { x, y: cy, "font-size": 13 * k, class: darkText ? "tag-t tag-t--dark" : "tag-t" }, g);
         t.textContent = label;
         const w = t.getComputedTextLength() + 18 * k;
         back.setAttribute("width", w);
         tags.push({ n, g, t, back, arrow, x, w, top: (r ? r[1] : cy - 11 * k) - 4 * k, bottom: (r ? r[1] + r[3] + 4 : cy + 11 * k) + 4 * k });
       };
       if (to && to !== from) tag(to, D.names[to], END);
-      tag(from, "คุณอยู่นี่", START);
+      tag(from, "คุณอยู่นี่", START, true);
     }
 
     // ---------- ขั้นตอนเดิน ----------

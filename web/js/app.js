@@ -457,6 +457,15 @@
     el.newTopic.addEventListener("click", startNewTopic);
     el.retryHealth.addEventListener("click", refreshHealth);
 
+    // ลิงก์จากหน้าแรก (chat.html?q=...) — ถามให้ทันทีแล้วล้างคำถามออกจาก URL
+    const prefill = new URLSearchParams(window.location.search).get("q");
+    if (prefill && prefill.trim()) {
+      const question = prefill.replace(/\s+/gu, " ").trim().slice(0, maxChars);
+      window.history.replaceState(null, "", window.location.pathname + window.location.hash);
+      ask(question);
+      return;
+    }
+
     if (window.matchMedia("(min-width: 768px)").matches) el.input.focus({ preventScroll: true });
   }
 
