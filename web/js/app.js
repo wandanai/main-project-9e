@@ -122,7 +122,7 @@
     return head;
   }
 
-  function appendBotMessage(result) {
+  function appendBotMessage(result, question) {
     state.messageSeq += 1;
     const article = document.createElement("article");
     article.className = "msg msg--bot";
@@ -140,8 +140,112 @@
     }
     card.append(head);
     fmt.renderAnswer(card, result, state.messageSeq);
+
+    // คำถามเรื่องสถานที่: แสดงแผนที่นำทางพร้อมเส้นทางในคำตอบเลย
+    // (ถ้าตึกนั้นยังไม่มีตำแหน่งในแผนที่ หรือยังไม่มีเส้นทาง ให้ปุ่มเปิดผังวิทยาลัยแทน)
+    if (result.kind === "location") {
+      const destination = mapDestination(result.answer, question);
+      if (destination) appendMapCard(card, destination);
+      else appendMapFallback(card);
+    } else if (result.kind === "no-route") {
+      appendMapFallback(card);
+    }
+
     article.append(card);
     el.log.append(article);
+  }
+
+  // ---------- แผนที่นำทางในคำตอบ ----------
+
+  const START_ID = 14; // ป้อมยาม
+
+  function mapDestination(answer, question) {
+    const map = window.CAMPUS_MAP;
+    const api = window.CampusMap;
+    if (!map || !api) return null;
+
+    const text = String(answer || "");
+    const ask = String(question || "");
+
+    const roomMatch =
+      /ห้อง\s*(\d{3})(?!\d)/.exec(text) ||
+      /ห้อง(?:เรียน)?\s*(?:ที่\s*|เลข\s*)?(\d{3})(?!\d)/.exec(ask) ||
+      /^\s*(\d{3})\s*(?=อยู่|ไป|ตึกไหน|อาคารไหน|ชั้นไหน|คือห้อง)/.exec(ask);
+    if (roomMatch) {
+      const room = api.checkRoom(roomMatch[1]);
+      if (room.ok) return { building: room.building, room: roomMatch[1] };
+    }
+
+    const buildingMatch =
+      /คือหมายเลข\s*(\d{1,2})/.exec(text) ||
+      /(?:อาคาร|ตึก)\s*(?:ที่\s*|หมายเลข\s*|เลข\s*)?(\d{1,2})(?!\d)/.exec(ask);
+    if (buildingMatch) {
+      const building = Number(buildingMatch[1]);
+      if (Number.isInteger(building) && Object.prototype.hasOwnProperty.call(map.names, building)) {
+        return { building, room: "" };
+      }
+    }
+    return null;
+  }
+
+  function appendMapCard(card, destination) {
+    const map = window.CAMPUS_MAP;
+    const target = destination.room ? `ห้อง ${destination.room}` : `ตึก ${destination.building}`;
+
+    const section = document.createElement("section");
+    section.className = "mapcard";
+    section.setAttribute("aria-label", "แผนที่นำทาง");
+
+    const head = document.createElement("div");
+    head.className = "mapcard__head";
+    const title = document.createElement("span");
+    title.className = "mapcard__title";
+    title.textContent = "แผนที่นำทาง";
+    const route = document.createElement("span");
+    route.className = "mapcard__route";
+    route.textContent = `${map.names[START_ID]} → ${target}`;
+    head.append(title, route);
+
+    const mapEl = document.createElement("div");
+    mapEl.className = "mapcard__map";
+    try {
+      window.CampusMap.mount(mapEl, {
+        mode: "preview",
+        from: START_ID,
+        to: destination.building,
+        room: destination.room,
+      });
+    } catch (error) {
+      return;
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "mapcard__foot";
+    const hint = document.createElement("p");
+    hint.className = "mapcard__hint";
+    hint.textContent = "เริ่มจากป้อมยาม — เปลี่ยนจุดเริ่มต้นได้ในหน้าแผนที่";
+    const link = document.createElement("a");
+    link.className = "mapcard__open";
+    link.href = `map.html#from=${START_ID}&to=${destination.room || destination.building}`;
+    link.textContent = "เปิดแผนที่เต็มจอ";
+    foot.append(hint, link);
+
+    section.append(head, mapEl, foot);
+    card.append(section);
+  }
+
+  function appendMapFallback(card) {
+    const row = document.createElement("div");
+    row.className = "noroute-cta";
+    const text = document.createElement("p");
+    text.className = "noroute-cta__text";
+    text.textContent = "จุดนี้ยังไม่มีในแผนที่นำทาง ลองเปิดผังวิทยาลัยเพื่อดูตำแหน่งอาคาร";
+    const link = document.createElement("a");
+    link.className = "mapcard__open";
+    link.href = "map.html";
+    link.textContent = "เปิดแผนที่วิทยาลัย";
+    row.append(text, link);
+    card.append(row);
   }
 
   function appendErrorMessage(message, onRetry) {
@@ -250,7 +354,7 @@
         signal: controller.signal,
       });
       if (requestId !== state.requestSeq) return;
-      appendBotMessage(result);
+      appendBotMessage(result, question);
       state.history = state.history.concat([[question, result.answer]]).slice(-maxHistoryTurns);
     } catch (error) {
       if (requestId !== state.requestSeq) return;
