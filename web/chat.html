@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ถามผู้ช่วย — ผู้ช่วยตอบคำถาม วิทยาลัยเทคนิคน่าน</title>
+  <meta name="description" content="ถามเรื่องรับสมัคร เมนูเว็บวิทยาลัย RMS ศธ.02 รหัสห้อง และแผนที่นำทางของวิทยาลัยเทคนิคน่านได้ทันที ไม่ต้องล็อกอิน">
+  <meta name="theme-color" content="#ffd400">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" href="img/seal.png">
+  <link rel="preload" href="fonts/kanit-800-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="nav.css?v=6">
+  <script src="js/config.js?v=6" defer></script>
+  <script src="js/api.js?v=6" defer></script>
+  <script src="js/format.js?v=6" defer></script>
+  <script src="js/nav-data.js?v=6" defer></script>
+  <script src="js/nav.js?v=6" defer></script>
+  <script src="js/app.js?v=6" defer></script>
+</head>
+<body class="page-chat">
+  <a class="skip-link" href="#question">ข้ามไปที่ช่องพิมพ์คำถาม</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__seal" src="img/seal.png" width="40" height="40" alt="">
+        <span class="brand__text">
+          <span class="brand__name">วิทยาลัยเทคนิคน่าน</span>
+          <span class="brand__sub">ผู้ช่วยตอบคำถาม</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="เมนูหลัก">
+        <a class="topnav__link" href="index.html">หน้าแรก</a>
+        <a class="topnav__link" href="chat.html" aria-current="page">ถามผู้ช่วย</a>
+        <a class="topnav__link" href="map.html">แผนที่นำทาง</a>
+      </nav>
+
+      <div class="topbar__end">
+        <div class="statusbar">
+          <span class="status"><i class="status__dot" id="status-dot" data-state="checking" aria-hidden="true"></i><span id="status-text">กำลังตรวจสอบ…</span></span>
+          <button type="button" class="topbtn" id="new-topic" aria-label="เริ่มหัวข้อใหม่" hidden>เริ่มใหม่</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="banner" id="status-banner" role="status" hidden>
+      <p class="banner__text" id="status-banner-text"></p>
+      <button type="button" class="banner__retry" id="retry-health">ตรวจสอบอีกครั้ง</button>
+    </div>
+  </header>
+
+  <main class="chat" id="main">
+    <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+      <p class="welcome__eyebrow">ผู้ช่วยตอบคำถาม · วิทยาลัยเทคนิคน่าน</p>
+      <h1 class="welcome__title" id="welcome-title">ถามเรื่องวิทยาลัย<em>ได้เลย</em></h1>
+      <p class="welcome__lead">หาห้องเรียน เมนู RMS หลักสูตร เบอร์ติดต่อ หรือถามทางในวิทยาลัย — ตอบจากข้อมูลที่ตรวจไว้ และบอกตรง ๆ ถ้ายังยืนยันไม่ได้</p>
+      <div class="suggest">
+        <h2 class="suggest__label">ลองถาม</h2>
+        <ul class="suggest__list" id="suggest-list"></ul>
+      </div>
+      <p class="welcome__meta">ข้อมูลตรวจล่าสุด <span id="checked-on">—</span> · ไม่ต้องล็อกอิน · ไม่เก็บประวัติแชต</p>
+      <noscript>
+        <p class="welcome__lead">หน้าเว็บนี้ต้องเปิดใช้ JavaScript เพื่อส่งคำถาม โทรสอบถามวิทยาลัยได้ที่ 0-5471-9552</p>
+      </noscript>
+    </section>
+
+    <div class="log" id="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="บทสนทนา"></div>
+  </main>
+
+  <footer class="composer">
+    <div class="composer__inner">
+      <p class="emergency">
+        <span class="emergency__label">เหตุฉุกเฉิน</span>
+        <a href="tel:1669">1669 เจ็บป่วยฉุกเฉิน</a>
+        <span aria-hidden="true">·</span>
+        <a href="tel:199">199 ไฟไหม้</a>
+        <span aria-hidden="true">·</span>
+        <a href="tel:191">191 ตำรวจ</a>
+      </p>
+
+      <div class="pending" id="pending" role="status" hidden>
+        <span class="pending__spinner" aria-hidden="true"></span>
+        <span id="pending-text">กำลังค้นหาคำตอบ…</span>
+        <span class="pending__time" id="pending-time">0 วิ</span>
+        <button type="button" class="pending__cancel" id="cancel">ยกเลิก</button>
+      </div>
+
+      <form class="ask" id="ask-form" autocomplete="off" novalidate>
+        <label class="sr-only" for="question">พิมพ์คำถาม</label>
+        <textarea class="ask__input" id="question" name="question" rows="1" placeholder="พิมพ์คำถาม เช่น ห้อง 543 อยู่ที่ไหน" enterkeyhint="send" aria-describedby="ask-hint"></textarea>
+        <button class="ask__send" id="send" type="submit" disabled>
+          <span>ส่ง</span>
+          <svg class="ask__send-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </form>
+
+      <div class="ask__meta">
+        <p class="ask__hint" id="ask-hint"><span class="ask__keys">Enter ส่ง · Shift+Enter ขึ้นบรรทัดใหม่ · </span>อย่าพิมพ์รหัสผ่านหรือเลขบัตรประชาชน</p>
+        <span class="ask__counter" id="counter" aria-hidden="true"></span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

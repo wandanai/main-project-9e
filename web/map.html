@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>แผนที่นำทาง — วิทยาลัยเทคนิคน่าน</title>
+  <meta name="description" content="แผนผังวิทยาลัยเทคนิคน่าน ค้นหาเลขห้อง ตึก และแผนก แล้วดูเส้นทางเดินพร้อมขั้นตอนจากจุดที่คุณอยู่ไปยังปลายทาง">
+  <meta name="theme-color" content="#ffd400">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" href="img/seal.png">
+  <link rel="preload" href="fonts/kanit-800-thai.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="nav.css?v=6">
+  <script src="js/nav-data.js?v=6" defer></script>
+  <script src="js/nav.js?v=6" defer></script>
+  <script src="js/map.js?v=6" defer></script>
+</head>
+<body class="page-map">
+  <a class="skip-link" href="#map-app">ข้ามไปที่แผนที่</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="index.html">
+        <img class="brand__seal" src="img/seal.png" width="40" height="40" alt="">
+        <span class="brand__text">
+          <span class="brand__name">วิทยาลัยเทคนิคน่าน</span>
+          <span class="brand__sub">แผนที่นำทาง</span>
+        </span>
+      </a>
+
+      <nav class="topnav" aria-label="เมนูหลัก">
+        <a class="topnav__link" href="index.html">หน้าแรก</a>
+        <a class="topnav__link" href="chat.html">ถามผู้ช่วย</a>
+        <a class="topnav__link" href="map.html" aria-current="page">แผนที่นำทาง</a>
+      </nav>
+
+      <div class="topbar__end">
+        <a class="topcta" href="chat.html">ถามผู้ช่วย <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </header>
+
+  <h1 class="sr-only">แผนที่นำทาง วิทยาลัยเทคนิคน่าน</h1>
+  <div id="map-app" tabindex="-1"></div>
+</body>
+</html>
